@@ -1,0 +1,323 @@
+import { promises as fs } from "fs";
+import path from "path";
+import type {
+  AppData,
+  OccupationsConfig,
+  RegistrationWeekArchive,
+} from "./types";
+import {
+  getActiveWeekKey,
+  weekendFromSaturday,
+} from "./week";
+
+const DATA_DIR = path.join(process.cwd(), "data");
+const DATA_FILE = path.join(DATA_DIR, "store.json");
+const OCCUPATIONS_FILE = path.join(process.cwd(), "config", "occupations.json");
+
+const emptyData = (): AppData => ({
+  weekKey: getActiveWeekKey(),
+  registrations: [],
+  registrationArchives: {},
+  rosters: {},
+});
+
+/**
+ * Single queue for all store read-modify-write ops so concurrent
+ * 添加报名 / roster edits append against the latest file instead of
+ * last-write-wins overwriting each other.
+ */
+let storeChain: Promise<unknown> = Promise.resolve();
+
+function enqueueStore<T>(fn: () => Promise<T>): Promise<T> {
+  const run = storeChain.then(fn, fn);
+  storeChain = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
+}
+
+async function ensureDataFile(): Promise<void> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  try {
+    await fs.access(DATA_FILE);
+  } catch {
+    await fs.writeFile(DATA_FILE, JSON.stringify(emptyData(), null, 2), "utf8");
+  }
+}
+
+function normalizeAppData(parsed: Partial<AppData>): AppData {
+  const archives =
+    parsed.registrationArchives &&
+    typeof parsed.registrationArchives === "object"
+      ? parsed.registrationArchives
+      : {};
+  return {
+    weekKey:
+      typeof parsed.weekKey === "string" && parsed.weekKey
+        ? parsed.weekKey
+        : getActiveWeekKey(),
+    registrations: Array.isArray(parsed.registrations)
+      ? parsed.registrations
+      : [],
+    registrationArchives: archives,
+    rosters:
+      parsed.rosters && typeof parsed.rosters === "object"
+        ? parsed.rosters
+        : {},
+  };
+}
+
+/**
+ * If the active UK week (Sun 22:00 cutoff) moved on, archive the old signup
+ * sheet and start a fresh empty week.
+ */
+export function applyWeekRollover(
+  data: AppData,
+  now = new Date(),
+): { data: AppData; rolled: boolean } {
+  const activeKey = getActiveWeekKey(now);
+  if (data.weekKey === activeKey) {
+    return { data, rolled: false };
+  }
+
+  const archives = { ...data.registrationArchives };
+  const oldKey = data.weekKey;
+  if (oldKey) {
+    const weekend = weekendFromSaturday(oldKey);
+    const existing = archives[oldKey];
+    const shouldWrite =
+      !existing ||
+      (data.registrations.length > 0 &&
+        existing.registrations.length === 0);
+    if (shouldWrite) {
+      const archive: RegistrationWeekArchive = {
+        saturday: weekend.saturday,
+        sunday: weekend.sunday,
+        registrations: data.registrations,
+        archivedAt: now.toISOString(),
+      };
+      archives[oldKey] = archive;
+    }
+  }
+
+  return {
+    data: {
+      ...data,
+      weekKey: activeKey,
+      registrations: [],
+      registrationArchives: archives,
+    },
+    rolled: true,
+  };
+}
+
+async function readRawUnlocked(): Promise<{
+  parsed: Partial<AppData>;
+  needsMigrate: boolean;
+}> {
+  await ensureDataFile();
+  const raw = await fs.readFile(DATA_FILE, "utf8");
+  let parsed: Partial<AppData>;
+  try {
+    parsed = JSON.parse(raw) as Partial<AppData>;
+  } catch (err) {
+    throw new Error(
+      `Failed to parse data/store.json (${err instanceof Error ? err.message : "invalid JSON"}). ` +
+        "Refusing to overwrite with empty data.",
+    );
+  }
+  const needsMigrate =
+    typeof parsed.weekKey !== "string" ||
+    !parsed.weekKey ||
+    !parsed.registrationArchives ||
+    typeof parsed.registrationArchives !== "object";
+  return { parsed, needsMigrate };
+}
+
+export async function readData(): Promise<AppData> {
+  const { parsed } = await readRawUnlocked();
+  return normalizeAppData(parsed);
+}
+
+async function writeDataUnlocked(
+  data: AppData,
+  options: WriteDataOptions = {},
+): Promise<void> {
+  await ensureDataFile();
+
+  const nextRegs = data.registrations ?? [];
+  if (
+    !options.allowEmptyRegistrations &&
+    nextRegs.length === 0 &&
+    (await hasExistingActiveRegistrations())
+  ) {
+    throw new Error(
+      "Refusing to write empty registrations over existing signup data",
+    );
+  }
+
+  const payload =
+    JSON.stringify(
+      {
+        weekKey: data.weekKey || getActiveWeekKey(),
+        registrations: nextRegs,
+        registrationArchives: data.registrationArchives ?? {},
+        rosters: data.rosters ?? {},
+      },
+      null,
+      2,
+    ) + "\n";
+
+  const tmp = path.join(
+    DATA_DIR,
+    `store.${process.pid}.${Date.now()}.${crypto.randomUUID()}.tmp.json`,
+  );
+  await fs.writeFile(tmp, payload, "utf8");
+  await fs.rename(tmp, DATA_FILE);
+}
+
+export type WriteDataOptions = {
+  /** Allow clearing the current signup list (rollover / last delete). */
+  allowEmptyRegistrations?: boolean;
+};
+
+/** @deprecated Prefer updateData for mutations — kept for rare direct writes. */
+export async function writeData(
+  data: AppData,
+  options: WriteDataOptions = {},
+): Promise<void> {
+  return enqueueStore(() => writeDataUnlocked(data, options));
+}
+
+async function loadWithRolloverUnlocked(
+  now = new Date(),
+): Promise<{ data: AppData; rolled: boolean }> {
+  const { parsed, needsMigrate } = await readRawUnlocked();
+  const current = normalizeAppData(parsed);
+  const { data, rolled } = applyWeekRollover(current, now);
+  if (rolled || needsMigrate) {
+    await writeDataUnlocked(data, { allowEmptyRegistrations: true });
+  }
+  return { data, rolled };
+}
+
+/** Read store (and persist rollover/migrate) under the store lock. */
+export async function readDataWithRollover(
+  now = new Date(),
+): Promise<{ data: AppData; rolled: boolean }> {
+  return enqueueStore(() => loadWithRolloverUnlocked(now));
+}
+
+export type UpdateDataOptions = WriteDataOptions & {
+  now?: Date;
+  /** If provided, write only when this returns true (default: always write). */
+  shouldWrite?: (data: AppData, result: unknown) => boolean;
+};
+
+/**
+ * Serialize read → mutate → write against the latest file.
+ * Use this for every signup/roster mutation so concurrent adds both survive.
+ */
+export async function updateData<T>(
+  mutator: (data: AppData) => T | Promise<T>,
+  options: UpdateDataOptions = {},
+): Promise<{ data: AppData; result: T; rolled: boolean }> {
+  return enqueueStore(async () => {
+    const { data, rolled } = await loadWithRolloverUnlocked(options.now);
+    const result = await mutator(data);
+    const doWrite = options.shouldWrite?.(data, result) ?? true;
+    if (doWrite) {
+      await writeDataUnlocked(data, {
+        allowEmptyRegistrations:
+          options.allowEmptyRegistrations ?? data.registrations.length === 0,
+      });
+    }
+    return { data, result, rolled };
+  });
+}
+
+async function hasExistingActiveRegistrations(): Promise<boolean> {
+  try {
+    const raw = await fs.readFile(DATA_FILE, "utf8");
+    const parsed = JSON.parse(raw) as Partial<AppData>;
+    return (
+      Array.isArray(parsed.registrations) && parsed.registrations.length > 0
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Resolve signup rows for a given Saturday week key. */
+export function getRegistrationsForWeek(
+  data: AppData,
+  weekSaturday: string,
+): {
+  saturday: string;
+  sunday: string;
+  registrations: AppData["registrations"];
+  archivedAt: string | null;
+  isCurrent: boolean;
+} {
+  const weekend = weekendFromSaturday(weekSaturday);
+  if (weekSaturday === data.weekKey) {
+    return {
+      saturday: weekend.saturday,
+      sunday: weekend.sunday,
+      registrations: data.registrations,
+      archivedAt: null,
+      isCurrent: true,
+    };
+  }
+  const archived = data.registrationArchives[weekSaturday];
+  if (archived) {
+    return {
+      saturday: archived.saturday,
+      sunday: archived.sunday,
+      registrations: archived.registrations,
+      archivedAt: archived.archivedAt,
+      isCurrent: false,
+    };
+  }
+  return {
+    saturday: weekend.saturday,
+    sunday: weekend.sunday,
+    registrations: [],
+    archivedAt: null,
+    isCurrent: false,
+  };
+}
+
+export function setRegistrationsForWeek(
+  data: AppData,
+  weekSaturday: string,
+  registrations: AppData["registrations"],
+): void {
+  if (weekSaturday === data.weekKey) {
+    data.registrations = registrations;
+    return;
+  }
+  const weekend = weekendFromSaturday(weekSaturday);
+  const prev = data.registrationArchives[weekSaturday];
+  data.registrationArchives[weekSaturday] = {
+    saturday: weekend.saturday,
+    sunday: weekend.sunday,
+    registrations,
+    archivedAt: prev?.archivedAt ?? new Date().toISOString(),
+  };
+}
+
+export async function readOccupations(): Promise<OccupationsConfig> {
+  const raw = await fs.readFile(OCCUPATIONS_FILE, "utf8");
+  return JSON.parse(raw) as OccupationsConfig;
+}
+
+export async function writeOccupations(
+  config: OccupationsConfig,
+): Promise<void> {
+  const tmp = `${OCCUPATIONS_FILE}.${process.pid}.tmp`;
+  const payload = JSON.stringify(config, null, 2) + "\n";
+  await fs.writeFile(tmp, payload, "utf8");
+  await fs.rename(tmp, OCCUPATIONS_FILE);
+}

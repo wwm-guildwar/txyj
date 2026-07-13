@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Where Winds Meet — Guild War
 
-## Getting Started
+Interactive signup sheet and battle roster for weekend guild wars (Saturday & Sunday 19:30 UK).
 
-First, run the development server:
+## Prerequisites
+
+- [Node.js](https://nodejs.org/) 20+ (LTS recommended)
+- npm (comes with Node.js)
+
+## Run on localhost (development)
+
+From the project root:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open **http://localhost:3000** (or **http://127.0.0.1:3000**).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Hot reload is on — edit code and the page updates automatically.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+To bind a specific host/port:
 
-## Learn More
+```bash
+npm run dev -- -H 127.0.0.1 -p 3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Compile & run production build on localhost
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install
+npm run build
+npm start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `npm run build` — compiles an optimized production bundle  
+- `npm start` — serves that build (default **http://localhost:3000**)
 
-## Deploy on Vercel
+Stop the server with `Ctrl+C`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Tabs
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **约战报名** — Shared registration sheet (name, availability, occupation, 替补, notes). Week nav + **历史存档** for past weeks.
+2. **出战名单** — One roster per Saturday / Sunday. People are filtered by that day’s availability. Filter by occupation, then pick a name. Assigned players cannot be selected again. Max **30** people assigned (seat count can be higher).
+3. **流派资料** — Tips archive from [`glossary/`](glossary/). Per-occupation folders hold PDFs/images and/or a `links.json` for external URLs. See [`glossary/README.md`](glossary/README.md).
+
+## Weekly rollover
+
+At **Sunday 22:00 UK**, both tabs roll to the next war weekend:
+
+- 约战报名 is archived and starts empty for the new week
+- 出战名单 “本周” jumps to the next Sat/Sun (past rosters stay under 历史存档)
+
+## Config
+
+Edit occupations in [`config/occupations.json`](config/occupations.json), or use **流派配置** on the registration tab.
+
+Runtime data is stored in [`data/store.json`](data/store.json) on every change (signup + roster). Past signup weeks live in `registrationArchives`; past rosters stay keyed by date under **历史存档**. You can copy one day’s full sheet onto another day (with a replace warning).

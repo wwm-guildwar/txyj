@@ -36,6 +36,7 @@ yarn-error.log*
 # vercel
 .vercel
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# misc local backups
+/data/store.backup.json
+/data/store.json.before-restore.json
+/data/*.tmp.json

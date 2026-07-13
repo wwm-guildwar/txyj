@@ -1,0 +1,1148 @@
+{
+  "weekKey": "2026-07-18",
+  "registrations": [],
+  "registrationArchives": {
+    "2026-07-11": {
+      "saturday": "2026-07-11",
+      "sunday": "2026-07-12",
+      "registrations": [
+        {
+          "id": "03f4a4de-b2e9-4010-9a99-63861815d42f",
+          "name": "孙怡然",
+          "availability": "saturday",
+          "occupation": "陌双",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:35:48.620Z",
+          "updatedAt": "2026-07-12T20:43:57.487Z"
+        },
+        {
+          "id": "bc86f589-c9ca-4150-b13b-04e4a8391722",
+          "name": "Peachmyst",
+          "availability": "both",
+          "occupation": "酒酒",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:51:18.135Z",
+          "updatedAt": "2026-07-12T17:00:17.794Z"
+        },
+        {
+          "id": "20c51d2e-4912-4ee2-9e22-47a33a31f4c9",
+          "name": "jinxeed",
+          "availability": "both",
+          "occupation": "霖霖",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:51:49.413Z",
+          "updatedAt": "2026-07-12T16:52:03.743Z"
+        },
+        {
+          "id": "56f2ee57-f58f-47f6-b9f7-2795067fae5b",
+          "name": "雪月落尘",
+          "availability": "saturday",
+          "occupation": "无名",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "代驾sweetie",
+          "createdAt": "2026-07-12T16:52:03.747Z",
+          "updatedAt": "2026-07-12T16:57:06.286Z"
+        },
+        {
+          "id": "09b86050-458c-45a4-a89f-bc86a8d79131",
+          "name": "神临",
+          "availability": "both",
+          "occupation": "钧八",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:52:11.799Z",
+          "updatedAt": "2026-07-12T16:52:50.366Z"
+        },
+        {
+          "id": "f9f05e17-19e3-4403-a293-9bfd49a97c7b",
+          "name": "魔仙堡",
+          "availability": "both",
+          "occupation": "霖霖",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:52:58.042Z",
+          "updatedAt": "2026-07-12T20:00:24.494Z"
+        },
+        {
+          "id": "b26f7f98-e206-4355-a292-a35db104a57e",
+          "name": "Lynnyan",
+          "availability": "both",
+          "occupation": "威威",
+          "substituteSaturday": true,
+          "substituteSunday": false,
+          "notes": "传奇耐活王",
+          "createdAt": "2026-07-12T16:53:05.833Z",
+          "updatedAt": "2026-07-12T20:46:13.159Z"
+        },
+        {
+          "id": "5d12882e-8308-4266-9ba8-33cb2e11086d",
+          "name": "羊",
+          "availability": "both",
+          "occupation": "无名",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:53:23.584Z",
+          "updatedAt": "2026-07-12T20:08:53.516Z"
+        },
+        {
+          "id": "be19f5c8-01b2-4f32-8b69-9ce9c4cb0f4e",
+          "name": "阿年",
+          "availability": "both",
+          "occupation": "尘尘",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:53:41.631Z",
+          "updatedAt": "2026-07-12T20:06:17.163Z"
+        },
+        {
+          "id": "cf12caa5-00b4-433c-b037-db048dfb9edb",
+          "name": "皇甫",
+          "availability": "both",
+          "occupation": "霖霖",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:54:14.698Z",
+          "updatedAt": "2026-07-12T16:54:16.703Z"
+        },
+        {
+          "id": "1ffdddef-b57e-4ec1-9b52-583fde0b676c",
+          "name": "慎微",
+          "availability": "both",
+          "occupation": "尘尘",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:54:18.930Z",
+          "updatedAt": "2026-07-12T16:54:26.639Z"
+        },
+        {
+          "id": "ef04c5c2-10c6-4d1a-97e7-6711c9125627",
+          "name": "花间独酌",
+          "availability": "both",
+          "occupation": "钧钧",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:54:27.511Z",
+          "updatedAt": "2026-07-12T16:54:47.656Z"
+        },
+        {
+          "id": "6751f677-f81a-4ac6-b609-f7aa5de4cce0",
+          "name": "kkbr",
+          "availability": "both",
+          "occupation": "霖霖",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:54:49.860Z",
+          "updatedAt": "2026-07-12T16:54:57.923Z"
+        },
+        {
+          "id": "9347226d-4dff-4f74-84b9-35100b4319fe",
+          "name": "FFQ",
+          "availability": "both",
+          "occupation": "双刀",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:54:58.016Z",
+          "updatedAt": "2026-07-12T20:11:08.820Z"
+        },
+        {
+          "id": "b5a6da46-0c03-4b6a-862c-45100db2256b",
+          "name": "梓璇",
+          "availability": "both",
+          "occupation": "霖霖",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:55:56.787Z",
+          "updatedAt": "2026-07-12T16:55:58.540Z"
+        },
+        {
+          "id": "0224fcbb-5937-4686-a4cf-eb491fb2fcab",
+          "name": "洛花月",
+          "availability": "both",
+          "occupation": "剑奶/双剑",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "代驾雪月落尘",
+          "createdAt": "2026-07-12T16:56:00.416Z",
+          "updatedAt": "2026-07-12T16:56:55.905Z"
+        },
+        {
+          "id": "aa80237b-e1c3-4e57-90f7-81d351d734fa",
+          "name": "pewi",
+          "availability": "both",
+          "occupation": "双刀",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:56:10.617Z",
+          "updatedAt": "2026-07-12T20:09:06.737Z"
+        },
+        {
+          "id": "39b14479-36b5-4ceb-9c5b-8fd0590bc6bd",
+          "name": "六",
+          "availability": "both",
+          "occupation": "无名",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "蓄力仔",
+          "createdAt": "2026-07-12T16:56:18.153Z",
+          "updatedAt": "2026-07-12T20:54:35.085Z"
+        },
+        {
+          "id": "aa015530-3d1c-4f39-a2a5-6b6b5b3d7993",
+          "name": "橘",
+          "availability": "both",
+          "occupation": "霖霖",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:56:32.679Z",
+          "updatedAt": "2026-07-12T16:56:39.052Z"
+        },
+        {
+          "id": "e05f767b-8c71-45cb-9a5b-e776243d7dc9",
+          "name": "Alicia",
+          "availability": "both",
+          "occupation": "无名奶扇",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:56:39.123Z",
+          "updatedAt": "2026-07-12T16:57:30.410Z"
+        },
+        {
+          "id": "f5faa116-7aeb-40d0-aadc-f25067c56ce4",
+          "name": "青洛旋",
+          "availability": "both",
+          "occupation": "霖霖",
+          "substituteSaturday": true,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:57:38.975Z",
+          "updatedAt": "2026-07-12T20:46:56.493Z"
+        },
+        {
+          "id": "d6c1ef3c-2fe8-4bcd-b978-baa1b6dcd993",
+          "name": "雀嘲",
+          "availability": "both",
+          "occupation": "十方奶",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:57:44.134Z",
+          "updatedAt": "2026-07-12T16:57:51.360Z"
+        },
+        {
+          "id": "635ee8aa-0549-4087-a40e-d690a09f72ab",
+          "name": "sSRSs",
+          "availability": "both",
+          "occupation": "陌双",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:57:52.437Z",
+          "updatedAt": "2026-07-12T16:58:00.452Z"
+        },
+        {
+          "id": "05a5c999-e6f8-4f7a-ab0e-64e5e81c195a",
+          "name": "冬花",
+          "availability": "saturday",
+          "occupation": "无名",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:58:02.051Z",
+          "updatedAt": "2026-07-12T20:43:21.948Z"
+        },
+        {
+          "id": "c5a6183d-2e68-4bde-a459-eabd44d77a3b",
+          "name": "鹅妹精",
+          "availability": "saturday",
+          "occupation": "十方陌",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:58:19.197Z",
+          "updatedAt": "2026-07-12T20:47:17.648Z"
+        },
+        {
+          "id": "d4257cfc-37be-4dcf-ba1a-0bdbb12986f1",
+          "name": "然",
+          "availability": "both",
+          "occupation": "尘尘",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:58:55.447Z",
+          "updatedAt": "2026-07-12T20:47:25.158Z"
+        },
+        {
+          "id": "a83e2b07-87f1-402f-bbb4-a2364dd60dce",
+          "name": "薯薯",
+          "availability": "both",
+          "occupation": "双刀",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:59:05.449Z",
+          "updatedAt": "2026-07-12T19:56:41.883Z"
+        },
+        {
+          "id": "e3cb2a93-b00c-4667-ad6c-0093b021ca8a",
+          "name": "奕天鸣",
+          "availability": "both",
+          "occupation": "无名",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:59:16.215Z",
+          "updatedAt": "2026-07-12T20:10:41.146Z"
+        },
+        {
+          "id": "5893c407-0c3e-40e8-be8a-632e4e326422",
+          "name": "安樂",
+          "availability": "sunday",
+          "occupation": "尘尘",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:59:20.747Z",
+          "updatedAt": "2026-07-12T16:59:34.573Z"
+        },
+        {
+          "id": "36e8a0d3-203d-4f3d-a16a-dee29332fa0a",
+          "name": "烛竹",
+          "availability": "both",
+          "occupation": "剑奶",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:59:36.501Z",
+          "updatedAt": "2026-07-12T20:01:40.032Z"
+        },
+        {
+          "id": "a387a19d-f7a9-4782-96a4-4672dd3c4a6d",
+          "name": "浣熊",
+          "availability": "both",
+          "occupation": "剑奶",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:59:43.570Z",
+          "updatedAt": "2026-07-12T19:59:05.546Z"
+        },
+        {
+          "id": "fa1638eb-a8e6-4342-a71d-31607fc3bd02",
+          "name": "无檐",
+          "availability": "sunday",
+          "occupation": "",
+          "substituteSaturday": false,
+          "substituteSunday": false,
+          "notes": "",
+          "createdAt": "2026-07-12T16:59:47.850Z",
+          "updatedAt": "2026-07-12T16:59:57.649Z"
+        }
+      ],
+      "archivedAt": "2026-07-12T21:00:00.340Z"
+    }
+  },
+  "rosters": {
+    "2026-07-11": {
+      "date": "2026-07-11",
+      "day": "saturday",
+      "offenseSquadCount": 2,
+      "defenseSquadCount": 3,
+      "spotsPerOffenseSquad": 8,
+      "spotsPerDefenseSquad": 6,
+      "offense": [
+        {
+          "id": "offense-1",
+          "label": "进攻一",
+          "position": "上塔",
+          "slots": [
+            {
+              "name": "浣熊",
+              "occupation": "剑奶",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "Lynnyan",
+              "occupation": "威威",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "烛竹",
+              "occupation": "剑奶",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "梓璇",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "阿年",
+              "occupation": "尘尘",
+              "isCaptain": false,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "雪月落尘",
+              "occupation": "无名",
+              "isCaptain": true,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "禹晴",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:51:11.298Z"
+            }
+          ]
+        },
+        {
+          "id": "offense-2",
+          "label": "进攻二",
+          "position": "下塔",
+          "slots": [
+            {
+              "name": "橘",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "洛花月",
+              "occupation": "剑奶/双剑",
+              "isCaptain": false,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "Peachmyst",
+              "occupation": "酒酒",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "神之子",
+              "occupation": "威威",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:51:11.299Z"
+            },
+            {
+              "name": "六",
+              "occupation": "无名",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "大哥",
+              "occupation": "八方奶",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:51:11.299Z"
+            },
+            {
+              "name": "魔仙堡",
+              "occupation": "霖霖",
+              "isCaptain": true,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "嘲",
+              "occupation": "钧钧",
+              "isCaptain": false,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:51:11.299Z"
+            }
+          ]
+        }
+      ],
+      "defense": [
+        {
+          "id": "defense-1",
+          "label": "防守一",
+          "position": "上塔",
+          "slots": [
+            {
+              "name": "sSRSs",
+              "occupation": "陌双",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "Alicia",
+              "occupation": "无名奶扇",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "薯薯",
+              "occupation": "双刀",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "jinxeed",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "冬花",
+              "occupation": "无名",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            }
+          ]
+        },
+        {
+          "id": "defense-2",
+          "label": "防守二",
+          "position": "中塔",
+          "slots": [
+            {
+              "name": "孙怡然",
+              "occupation": "陌双",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "羊",
+              "occupation": "无名",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "皇甫",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "pewi",
+              "occupation": "双刀",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "花间独酌",
+              "occupation": "钧钧",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            }
+          ]
+        },
+        {
+          "id": "defense-3",
+          "label": "防守三",
+          "position": "下塔",
+          "slots": [
+            {
+              "name": "慎微",
+              "occupation": "尘尘",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "千羽",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:51:15.246Z"
+            },
+            {
+              "name": "kkbr",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "奕天鸣",
+              "occupation": "无名",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            },
+            {
+              "name": "FFQ",
+              "occupation": "双刀",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:16:16.835Z"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-07-13T12:51:15.261Z"
+    },
+    "2026-07-12": {
+      "date": "2026-07-12",
+      "day": "sunday",
+      "offenseSquadCount": 2,
+      "defenseSquadCount": 3,
+      "spotsPerOffenseSquad": 8,
+      "spotsPerDefenseSquad": 6,
+      "offense": [
+        {
+          "id": "offense-1",
+          "label": "进攻一",
+          "position": "上塔",
+          "slots": [
+            {
+              "name": "浣熊",
+              "occupation": "剑奶",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "Lynnyan",
+              "occupation": "威威",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "烛竹",
+              "occupation": "剑奶",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "梓璇",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "嘲",
+              "occupation": "钧钧",
+              "isCaptain": false,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:17:04.469Z"
+            },
+            {
+              "name": "禹晴",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:17:04.469Z"
+            },
+            {
+              "name": "安樂",
+              "occupation": "尘尘",
+              "isCaptain": true,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            }
+          ]
+        },
+        {
+          "id": "offense-2",
+          "label": "进攻二",
+          "position": "下塔",
+          "slots": [
+            {
+              "name": "橘",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "洛花月",
+              "occupation": "剑奶/双剑",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "Peachmyst",
+              "occupation": "酒酒",
+              "isCaptain": false,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "神之子",
+              "occupation": "威威",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.470Z"
+            },
+            {
+              "name": "六",
+              "occupation": "无名",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "大哥",
+              "occupation": "八方奶",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.470Z"
+            },
+            {
+              "name": "魔仙堡",
+              "occupation": "霖霖",
+              "isCaptain": true,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "阿年",
+              "occupation": "尘尘",
+              "isCaptain": false,
+              "isUpperTower": true,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            }
+          ]
+        }
+      ],
+      "defense": [
+        {
+          "id": "defense-1",
+          "label": "防守一",
+          "position": "上塔",
+          "slots": [
+            {
+              "name": "sSRSs",
+              "occupation": "陌双",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "Alicia",
+              "occupation": "无名奶扇",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "薯薯",
+              "occupation": "双刀",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "jinxeed",
+              "occupation": "霖霖",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "然",
+              "occupation": "尘尘",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            }
+          ]
+        },
+        {
+          "id": "defense-2",
+          "label": "防守二",
+          "position": "中塔",
+          "slots": [
+            {
+              "name": "孙怡然",
+              "occupation": "陌双",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.470Z"
+            },
+            {
+              "name": "羊",
+              "occupation": "无名",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "皇甫",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "pewi",
+              "occupation": "双刀",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "sweetie",
+              "occupation": "无名",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.470Z"
+            }
+          ]
+        },
+        {
+          "id": "defense-3",
+          "label": "防守三",
+          "position": "下塔",
+          "slots": [
+            {
+              "name": "慎微",
+              "occupation": "尘尘",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "千羽",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:07.069Z"
+            },
+            {
+              "name": "kkbr",
+              "occupation": "霖霖",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "奕天鸣",
+              "occupation": "无名",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            },
+            {
+              "name": "FFQ",
+              "occupation": "双刀",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:17:04.439Z"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-07-13T12:17:07.083Z"
+    },
+    "2026-07-18": {
+      "date": "2026-07-18",
+      "day": "saturday",
+      "offenseSquadCount": 2,
+      "defenseSquadCount": 3,
+      "spotsPerOffenseSquad": 8,
+      "spotsPerDefenseSquad": 5,
+      "offense": [
+        {
+          "id": "offense-1",
+          "label": "进攻一",
+          "position": "上塔",
+          "slots": [
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            }
+          ]
+        },
+        {
+          "id": "offense-2",
+          "label": "进攻二",
+          "position": "下塔",
+          "slots": [
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            }
+          ]
+        }
+      ],
+      "defense": [
+        {
+          "id": "defense-1",
+          "label": "防守一",
+          "position": "上塔",
+          "slots": [
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            }
+          ]
+        },
+        {
+          "id": "defense-2",
+          "label": "防守二",
+          "position": "中塔",
+          "slots": [
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            }
+          ]
+        },
+        {
+          "id": "defense-3",
+          "label": "防守三",
+          "position": "下塔",
+          "slots": [
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": true,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            },
+            {
+              "name": "",
+              "occupation": "",
+              "isCaptain": false,
+              "isUpperTower": false,
+              "updatedAt": "2026-07-13T12:18:09.266Z"
+            }
+          ]
+        }
+      ],
+      "updatedAt": "2026-07-13T12:59:31.161Z"
+    }
+  }
+}

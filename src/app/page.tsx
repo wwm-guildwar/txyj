@@ -1,65 +1,126 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useCallback, useEffect, useState } from "react";
+import GlossaryBoard from "@/components/GlossaryBoard";
+import OccupationsEditor from "@/components/OccupationsEditor";
+import RegistrationTable from "@/components/RegistrationTable";
+import RosterBoard from "@/components/RosterBoard";
+import { withBasePath } from "@/lib/paths";
+import type { Registration } from "@/lib/types";
+
+type Tab = "register" | "roster" | "glossary";
+
+export default function HomePage() {
+  const [tab, setTab] = useState<Tab>("register");
+  const [occupations, setOccupations] = useState<string[]>([]);
+  const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [rosterRefreshKey, setRosterRefreshKey] = useState(0);
+
+  const loadAll = useCallback(async () => {
+    try {
+      const [occRes, regRes] = await Promise.all([
+        fetch(withBasePath("/api/occupations")),
+        fetch(withBasePath("/api/registrations")),
+      ]);
+      const occData = await occRes.json();
+      const regData = await regRes.json();
+      setOccupations(occData.occupations ?? []);
+      setRegistrations(regData.registrations ?? []);
+    } finally {
+      setLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
+
+  function handleRegistrationsChange(
+    next: Registration[] | ((prev: Registration[]) => Registration[]),
+  ) {
+    setRegistrations((prev) =>
+      typeof next === "function" ? next(prev) : next,
+    );
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="app-shell">
+      <header className="hero">
+        <div className="hero-mist" aria-hidden />
+        <div className="hero-inner">
+          <p className="brand">Where Winds Meet</p>
+          <h1 className="hero-title">天下一家百业战 · 指挥台</h1>
+          <p className="hero-sub">
+            报名 · 排阵 · 周六 / 周日 19:30 UK
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+      </header>
+
+      <nav className="tabs" aria-label="主要功能">
+        <button
+          type="button"
+          className={tab === "register" ? "tab active" : "tab"}
+          onClick={() => setTab("register")}
+        >
+          约战报名
+        </button>
+        <button
+          type="button"
+          className={tab === "roster" ? "tab active" : "tab"}
+          onClick={() => setTab("roster")}
+        >
+          出战名单
+        </button>
+        <button
+          type="button"
+          className={tab === "glossary" ? "tab active" : "tab"}
+          onClick={() => setTab("glossary")}
+        >
+          流派资料
+        </button>
+      </nav>
+
+      <main className="main">
+        {!loaded ? (
+          <p className="muted">加载中…</p>
+        ) : (
+          <>
+            <div hidden={tab !== "register"}>
+              <RegistrationTable
+                occupations={occupations}
+                registrations={registrations}
+                onRegistrationsChange={handleRegistrationsChange}
+                onPersisted={() => setRosterRefreshKey((k) => k + 1)}
+              />
+              <div style={{ marginTop: "1.25rem" }}>
+                <OccupationsEditor
+                  occupations={occupations}
+                  onChange={setOccupations}
+                />
+              </div>
+            </div>
+            <div hidden={tab !== "roster"}>
+              <RosterBoard
+                registrations={registrations}
+                occupations={occupations}
+                refreshKey={rosterRefreshKey}
+              />
+            </div>
+            <div hidden={tab !== "glossary"}>
+              <GlossaryBoard />
+            </div>
+          </>
+        )}
       </main>
+
+      <footer className="footer">
+        <span>
+          每次选择后写入 data/store.json · 流派配置 config/occupations.json ·
+          资料库 glossary/ · 约战改动会同步到出战名单 · 周日 22:00 UK
+          自动换周归档
+        </span>
+      </footer>
     </div>
   );
 }
