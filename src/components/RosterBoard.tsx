@@ -323,7 +323,7 @@ export default function RosterBoard({
     }
     setError(null);
     setRoster(next);
-    void persist(next);
+    void persist(next, undefined, true);
   }
 
   function handleRemoveSlot(
@@ -346,7 +346,7 @@ export default function RosterBoard({
     }
     setError(null);
     setRoster(next);
-    void persist(next);
+    void persist(next, undefined, true);
     setArchiveKey((k) => k + 1);
   }
 
