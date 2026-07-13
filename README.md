@@ -87,7 +87,9 @@ After that, every UI save writes to Atlas. Refresh and sleep no longer wipe sign
 
 ## 数据备份 (export / import)
 
-Use **数据备份** on the site to download/upload a JSON of signup + archives + rosters + occupation names (not glossary files). Still useful for migration, local copies, or moving between file mode and Atlas.
+备份包含：约战报名（含历史存档）、出战名单、流派配置名列表。不含流派资料里的 PDF / docx / 外链（那些在 [`glossary/`](glossary/)，随 GitHub 部署）。若已配置 `MONGODB_URI`（MongoDB Atlas），报名与出战名单写入云端，Render 休眠 / 重新部署后数据仍在；导出仍可用于手动迁移或本地副本。未配置时仍写本地 [`data/store.json`](data/store.json)，免费实例休眠后可能丢失——部署前后请导出 / 导入。
+
+On the site, open **数据备份** to download/upload that JSON.
 
 ## Optional: weekly GitHub snapshot
 
