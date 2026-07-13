@@ -37,6 +37,7 @@ interface Props {
 }
 
 const SQUAD_COLORS = ["squad-a", "squad-b", "squad-c"];
+const SPOT_OPTIONS = Array.from({ length: 15 }, (_, i) => i + 1);
 
 export default function RosterBoard({
   registrations,
@@ -218,7 +219,9 @@ export default function RosterBoard({
     if (!roster) return;
     const local = resizeRoster(roster, patch);
     setRoster(local);
-    void persist(roster, patch);
+    // replace: true — structural edits must not merge with stored sheet
+    // (merge keeps max(slot lengths) and undoes shrinking 默认人数 / 队伍数).
+    void persist(local, undefined, true);
   }
 
   function updateSlot(
@@ -626,21 +629,21 @@ export default function RosterBoard({
             </label>
             <label>
               进攻默认人数
-              <input
-                type="number"
-                min={1}
-                max={15}
+              <select
                 title="套用到所有进攻队（会统一各队席位数）"
                 value={roster.spotsPerOffenseSquad}
                 onChange={(e) =>
                   applyResize({
-                    spotsPerOffenseSquad: Math.max(
-                      1,
-                      Math.min(15, Number(e.target.value) || 1),
-                    ),
+                    spotsPerOffenseSquad: Number(e.target.value),
                   })
                 }
-              />
+              >
+                {SPOT_OPTIONS.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               防守队伍
@@ -658,21 +661,21 @@ export default function RosterBoard({
             </label>
             <label>
               防守默认人数
-              <input
-                type="number"
-                min={1}
-                max={15}
+              <select
                 title="套用到所有防守队（会统一各队席位数）"
                 value={roster.spotsPerDefenseSquad}
                 onChange={(e) =>
                   applyResize({
-                    spotsPerDefenseSquad: Math.max(
-                      1,
-                      Math.min(15, Number(e.target.value) || 1),
-                    ),
+                    spotsPerDefenseSquad: Number(e.target.value),
                   })
                 }
-              />
+              >
+                {SPOT_OPTIONS.map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
             </label>
             {saving && <span className="muted save-hint">保存中…</span>}
           </div>
