@@ -54,6 +54,14 @@ At **Sunday 22:00 UK**, both tabs roll to the next war weekend:
 - 约战报名 is archived and starts empty for the new week
 - 出战名单 “本周” jumps to the next Sat/Sun (past rosters stay under 历史存档)
 
+### Retention (keep 2 weeks)
+
+To stay within MongoDB free-tier size, the app keeps only the **newest 2 war weekends** (current week + 1 archive week). When a third week starts, the oldest week’s 约战报名 archive and matching 出战名单 are **deleted automatically** on the next load/save — you do not need to delete them by hand.
+
+Override with env `DATA_RETENTION_WEEKS` (default `2`). Example: `DATA_RETENTION_WEEKS=3` keeps current + 2 archives.
+
+Before a week is pruned, export **数据备份** if you want a permanent local copy.
+
 ## Config & persistence
 
 Edit occupations in [`config/occupations.json`](config/occupations.json), or use **流派配置** on the registration tab.

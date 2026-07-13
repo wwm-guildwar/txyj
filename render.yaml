@@ -14,3 +14,5 @@ services:
         sync: false
       - key: MONGODB_DB
         value: wwm_guild
+      - key: DATA_RETENTION_WEEKS
+        value: "2"

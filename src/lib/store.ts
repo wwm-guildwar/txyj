@@ -8,6 +8,8 @@ import type {
 } from "./types";
 import {
   getActiveWeekKey,
+  shiftIsoDate,
+  warDayFromIso,
   weekendFromSaturday,
 } from "./week";
 
@@ -78,48 +80,117 @@ function needsAppDataMigrate(parsed: Partial<AppData>): boolean {
   );
 }
 
+/** How many war weekends to keep (current + archives). Default 2. */
+export function getRetentionWeeks(): number {
+  const raw = process.env.DATA_RETENTION_WEEKS?.trim();
+  const n = raw ? Number(raw) : 2;
+  if (!Number.isFinite(n) || n < 1) return 2;
+  return Math.floor(n);
+}
+
+/** Saturday ISO for the war week that owns this roster date. */
+function weekKeyForRosterDate(isoDate: string): string {
+  const day = warDayFromIso(isoDate);
+  if (day === "sunday") return shiftIsoDate(isoDate, -1);
+  return isoDate;
+}
+
 /**
- * If the active UK week (Sun 22:00 cutoff) moved on, archive the old signup
- * sheet and start a fresh empty week.
+ * Keep only the newest `retentionWeeks` weekends (current week + recent
+ * archives). Drops older registrationArchives and matching rosters.
  */
-export function applyWeekRollover(
+export function pruneToRetentionWeeks(
   data: AppData,
-  now = new Date(),
-): { data: AppData; rolled: boolean } {
-  const activeKey = getActiveWeekKey(now);
-  if (data.weekKey === activeKey) {
-    return { data, rolled: false };
+  retentionWeeks = getRetentionWeeks(),
+): { data: AppData; prunedWeekKeys: string[] } {
+  const keepCount = Math.max(1, retentionWeeks);
+  const archiveKeys = Object.keys(data.registrationArchives).sort((a, b) =>
+    b.localeCompare(a),
+  );
+  // Always keep current week; keep (N-1) newest past archives.
+  const keep = new Set<string>([
+    data.weekKey,
+    ...archiveKeys.slice(0, keepCount - 1),
+  ]);
+
+  const prunedWeekKeys: string[] = [];
+  const archives = { ...data.registrationArchives };
+  for (const key of Object.keys(archives)) {
+    if (!keep.has(key)) {
+      delete archives[key];
+      prunedWeekKeys.push(key);
+    }
   }
 
-  const archives = { ...data.registrationArchives };
-  const oldKey = data.weekKey;
-  if (oldKey) {
-    const weekend = weekendFromSaturday(oldKey);
-    const existing = archives[oldKey];
-    const shouldWrite =
-      !existing ||
-      (data.registrations.length > 0 &&
-        existing.registrations.length === 0);
-    if (shouldWrite) {
-      const archive: RegistrationWeekArchive = {
-        saturday: weekend.saturday,
-        sunday: weekend.sunday,
-        registrations: data.registrations,
-        archivedAt: now.toISOString(),
-      };
-      archives[oldKey] = archive;
+  const rosters = { ...data.rosters };
+  for (const date of Object.keys(rosters)) {
+    const weekKey = weekKeyForRosterDate(date);
+    if (!keep.has(weekKey)) {
+      delete rosters[date];
+      if (!prunedWeekKeys.includes(weekKey)) {
+        prunedWeekKeys.push(weekKey);
+      }
     }
+  }
+
+  if (prunedWeekKeys.length === 0) {
+    return { data, prunedWeekKeys };
   }
 
   return {
     data: {
       ...data,
+      registrationArchives: archives,
+      rosters,
+    },
+    prunedWeekKeys,
+  };
+}
+
+/**
+ * If the active UK week (Sun 22:00 cutoff) moved on, archive the old signup
+ * sheet and start a fresh empty week, then prune beyond retention.
+ */
+export function applyWeekRollover(
+  data: AppData,
+  now = new Date(),
+): { data: AppData; rolled: boolean; prunedWeekKeys: string[] } {
+  const activeKey = getActiveWeekKey(now);
+  let next = data;
+  let rolled = false;
+
+  if (data.weekKey !== activeKey) {
+    rolled = true;
+    const archives = { ...data.registrationArchives };
+    const oldKey = data.weekKey;
+    if (oldKey) {
+      const weekend = weekendFromSaturday(oldKey);
+      const existing = archives[oldKey];
+      const shouldWrite =
+        !existing ||
+        (data.registrations.length > 0 &&
+          existing.registrations.length === 0);
+      if (shouldWrite) {
+        const archive: RegistrationWeekArchive = {
+          saturday: weekend.saturday,
+          sunday: weekend.sunday,
+          registrations: data.registrations,
+          archivedAt: now.toISOString(),
+        };
+        archives[oldKey] = archive;
+      }
+    }
+
+    next = {
+      ...data,
       weekKey: activeKey,
       registrations: [],
       registrationArchives: archives,
-    },
-    rolled: true,
-  };
+    };
+  }
+
+  const { data: pruned, prunedWeekKeys } = pruneToRetentionWeeks(next);
+  return { data: pruned, rolled, prunedWeekKeys };
 }
 
 async function readFileStoreRaw(): Promise<Partial<AppData>> {
@@ -245,8 +316,8 @@ async function loadWithRolloverUnlocked(
 ): Promise<{ data: AppData; rolled: boolean }> {
   const { parsed, needsMigrate } = await readRawUnlocked();
   const current = normalizeAppData(parsed);
-  const { data, rolled } = applyWeekRollover(current, now);
-  if (rolled || needsMigrate) {
+  const { data, rolled, prunedWeekKeys } = applyWeekRollover(current, now);
+  if (rolled || needsMigrate || prunedWeekKeys.length > 0) {
     await writeDataUnlocked(data, { allowEmptyRegistrations: true });
   }
   return { data, rolled };
