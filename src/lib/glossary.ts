@@ -46,9 +46,20 @@ function titleFromFilename(filename: string): string {
   return filename.replace(/\.[^.]+$/, "");
 }
 
+/** Decode once if percent-encoded; leave literal `%` (e.g. in filenames) alone. */
+function safeDecodePath(relativePath: string): string {
+  try {
+    return decodeURIComponent(relativePath);
+  } catch {
+    return relativePath;
+  }
+}
+
 /** Resolve a relative glossary path and ensure it stays inside the root. */
 export function resolveGlossaryPath(relativePath: string): string | null {
-  const decoded = decodeURIComponent(relativePath);
+  // URLSearchParams already decodes once; a second decodeURIComponent throws
+  // on filenames with literal `%` (e.g. 治疗存活概率+5%.pdf) → HTTP 500.
+  const decoded = safeDecodePath(relativePath);
   const normalized = path.normalize(decoded).replace(/^(\.\.(\/|\\|$))+/, "");
   const absolute = path.resolve(GLOSSARY_ROOT, normalized);
   const root = path.resolve(GLOSSARY_ROOT);

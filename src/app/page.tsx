@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import DataBackup from "@/components/DataBackup";
 import GlossaryBoard from "@/components/GlossaryBoard";
 import OccupationsEditor from "@/components/OccupationsEditor";
 import RegistrationTable from "@/components/RegistrationTable";
@@ -16,6 +17,7 @@ export default function HomePage() {
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [rosterRefreshKey, setRosterRefreshKey] = useState(0);
+  const [dataRefreshKey, setDataRefreshKey] = useState(0);
 
   const loadAll = useCallback(async () => {
     try {
@@ -92,6 +94,7 @@ export default function HomePage() {
                 registrations={registrations}
                 onRegistrationsChange={handleRegistrationsChange}
                 onPersisted={() => setRosterRefreshKey((k) => k + 1)}
+                refreshKey={dataRefreshKey}
               />
               <div style={{ marginTop: "1.25rem" }}>
                 <OccupationsEditor
@@ -104,11 +107,20 @@ export default function HomePage() {
               <RosterBoard
                 registrations={registrations}
                 occupations={occupations}
-                refreshKey={rosterRefreshKey}
+                refreshKey={rosterRefreshKey + dataRefreshKey}
               />
             </div>
             <div hidden={tab !== "glossary"}>
               <GlossaryBoard />
+            </div>
+            <div style={{ marginTop: "1.25rem" }}>
+              <DataBackup
+                onImported={() => {
+                  setDataRefreshKey((k) => k + 1);
+                  setRosterRefreshKey((k) => k + 1);
+                  void loadAll();
+                }}
+              />
             </div>
           </>
         )}
@@ -118,7 +130,7 @@ export default function HomePage() {
         <span>
           每次选择后写入 data/store.json · 流派配置 config/occupations.json ·
           资料库 glossary/ · 约战改动会同步到出战名单 · 周日 22:00 UK
-          自动换周归档
+          自动换周归档 · Render 部署前请用「数据备份」导出
         </span>
       </footer>
     </div>

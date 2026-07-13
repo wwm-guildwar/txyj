@@ -43,7 +43,12 @@ export async function GET(request: Request) {
         "Cache-Control": "public, max-age=300",
       },
     });
-  } catch {
-    return NextResponse.json({ error: "not found" }, { status: 404 });
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "ENOENT") {
+      return NextResponse.json({ error: "not found" }, { status: 404 });
+    }
+    console.error("glossary file error:", err);
+    return NextResponse.json({ error: "failed to read file" }, { status: 500 });
   }
 }

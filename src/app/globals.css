@@ -1078,6 +1078,31 @@ select {
   font-size: 0.9rem;
 }
 
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.error-banner {
+  margin: 0.75rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(160, 40, 40, 0.08);
+  color: #8a2424;
+  font-size: 0.9rem;
+}
+
+.success-banner {
+  margin: 0.75rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(31, 107, 90, 0.1);
+  color: var(--jade);
+  font-size: 0.9rem;
+}
+
 .footer {
   margin-top: 2rem;
   text-align: center;
