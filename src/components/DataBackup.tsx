@@ -94,9 +94,15 @@ export default function DataBackup({ onImported }: Props) {
       {open && (
         <div className="config-body">
           <p className="hint">
-            Render 免费实例重启或重新部署后，服务器上的{" "}
-            <code className="inline-code">data/store.json</code>{" "}
-            可能被清空。部署前先导出备份，上线后导入即可恢复报名与出战名单。
+            备份包含：约战报名（含历史存档）、出战名单、流派配置名列表。
+            不含流派资料里的 PDF / docx / 外链（那些在{" "}
+            <code className="inline-code">glossary/</code>，随 GitHub 部署）。
+            若已配置 <code className="inline-code">MONGODB_URI</code>
+            （MongoDB Atlas），报名与出战名单写入云端，Render
+            休眠 / 重新部署后数据仍在；导出仍可用于手动迁移或本地副本。
+            未配置时仍写本地{" "}
+            <code className="inline-code">data/store.json</code>
+            ，免费实例休眠后可能丢失——部署前后请导出 / 导入。
           </p>
           {error && <p className="error-banner">{error}</p>}
           {message && <p className="success-banner">{message}</p>}

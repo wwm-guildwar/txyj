@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { getAppCollection, isMongoConfigured } from "./mongo";
 import type {
   AppData,
   OccupationsConfig,
@@ -23,7 +24,7 @@ const emptyData = (): AppData => ({
 
 /**
  * Single queue for all store read-modify-write ops so concurrent
- * 添加报名 / roster edits append against the latest file instead of
+ * 添加报名 / roster edits append against the latest document instead of
  * last-write-wins overwriting each other.
  */
 let storeChain: Promise<unknown> = Promise.resolve();
@@ -66,6 +67,15 @@ function normalizeAppData(parsed: Partial<AppData>): AppData {
         ? parsed.rosters
         : {},
   };
+}
+
+function needsAppDataMigrate(parsed: Partial<AppData>): boolean {
+  return (
+    typeof parsed.weekKey !== "string" ||
+    !parsed.weekKey ||
+    !parsed.registrationArchives ||
+    typeof parsed.registrationArchives !== "object"
+  );
 }
 
 /**
@@ -112,27 +122,58 @@ export function applyWeekRollover(
   };
 }
 
-async function readRawUnlocked(): Promise<{
-  parsed: Partial<AppData>;
-  needsMigrate: boolean;
-}> {
+async function readFileStoreRaw(): Promise<Partial<AppData>> {
   await ensureDataFile();
   const raw = await fs.readFile(DATA_FILE, "utf8");
-  let parsed: Partial<AppData>;
   try {
-    parsed = JSON.parse(raw) as Partial<AppData>;
+    return JSON.parse(raw) as Partial<AppData>;
   } catch (err) {
     throw new Error(
       `Failed to parse data/store.json (${err instanceof Error ? err.message : "invalid JSON"}). ` +
         "Refusing to overwrite with empty data.",
     );
   }
-  const needsMigrate =
-    typeof parsed.weekKey !== "string" ||
-    !parsed.weekKey ||
-    !parsed.registrationArchives ||
-    typeof parsed.registrationArchives !== "object";
-  return { parsed, needsMigrate };
+}
+
+async function readRawUnlocked(): Promise<{
+  parsed: Partial<AppData>;
+  needsMigrate: boolean;
+}> {
+  if (isMongoConfigured()) {
+    const col = await getAppCollection();
+    const doc = await col.findOne({ _id: "store" as const });
+    if (!doc) {
+      // First boot with Atlas: seed from repo file so deploy isn't empty.
+      let seed: Partial<AppData> = emptyData();
+      try {
+        seed = await readFileStoreRaw();
+      } catch {
+        /* keep empty */
+      }
+      const normalized = normalizeAppData(seed);
+      await col.replaceOne(
+        { _id: "store" },
+        {
+          _id: "store",
+          ...normalized,
+          updatedAt: new Date().toISOString(),
+        },
+        { upsert: true },
+      );
+      return {
+        parsed: normalized,
+        needsMigrate: needsAppDataMigrate(normalized),
+      };
+    }
+    const { _id: _ignored, updatedAt: _u, ...rest } = doc;
+    return {
+      parsed: rest as Partial<AppData>,
+      needsMigrate: needsAppDataMigrate(rest as Partial<AppData>),
+    };
+  }
+
+  const parsed = await readFileStoreRaw();
+  return { parsed, needsMigrate: needsAppDataMigrate(parsed) };
 }
 
 export async function readData(): Promise<AppData> {
@@ -144,8 +185,6 @@ async function writeDataUnlocked(
   data: AppData,
   options: WriteDataOptions = {},
 ): Promise<void> {
-  await ensureDataFile();
-
   const nextRegs = data.registrations ?? [];
   if (
     !options.allowEmptyRegistrations &&
@@ -157,23 +196,34 @@ async function writeDataUnlocked(
     );
   }
 
-  const payload =
-    JSON.stringify(
-      {
-        weekKey: data.weekKey || getActiveWeekKey(),
-        registrations: nextRegs,
-        registrationArchives: data.registrationArchives ?? {},
-        rosters: data.rosters ?? {},
-      },
-      null,
-      2,
-    ) + "\n";
+  const payload: AppData = {
+    weekKey: data.weekKey || getActiveWeekKey(),
+    registrations: nextRegs,
+    registrationArchives: data.registrationArchives ?? {},
+    rosters: data.rosters ?? {},
+  };
 
+  if (isMongoConfigured()) {
+    const col = await getAppCollection();
+    await col.replaceOne(
+      { _id: "store" },
+      {
+        _id: "store",
+        ...payload,
+        updatedAt: new Date().toISOString(),
+      },
+      { upsert: true },
+    );
+    return;
+  }
+
+  await ensureDataFile();
+  const body = JSON.stringify(payload, null, 2) + "\n";
   const tmp = path.join(
     DATA_DIR,
     `store.${process.pid}.${Date.now()}.${crypto.randomUUID()}.tmp.json`,
   );
-  await fs.writeFile(tmp, payload, "utf8");
+  await fs.writeFile(tmp, body, "utf8");
   await fs.rename(tmp, DATA_FILE);
 }
 
@@ -216,7 +266,7 @@ export type UpdateDataOptions = WriteDataOptions & {
 };
 
 /**
- * Serialize read → mutate → write against the latest file.
+ * Serialize read → mutate → write against the latest store.
  * Use this for every signup/roster mutation so concurrent adds both survive.
  */
 export async function updateData<T>(
@@ -239,6 +289,15 @@ export async function updateData<T>(
 
 async function hasExistingActiveRegistrations(): Promise<boolean> {
   try {
+    if (isMongoConfigured()) {
+      const col = await getAppCollection();
+      const doc = await col.findOne(
+        { _id: "store" },
+        { projection: { registrations: 1 } },
+      );
+      const regs = doc?.registrations;
+      return Array.isArray(regs) && regs.length > 0;
+    }
     const raw = await fs.readFile(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw) as Partial<AppData>;
     return (
@@ -308,16 +367,61 @@ export function setRegistrationsForWeek(
   };
 }
 
-export async function readOccupations(): Promise<OccupationsConfig> {
+async function readOccupationsFromFile(): Promise<OccupationsConfig> {
   const raw = await fs.readFile(OCCUPATIONS_FILE, "utf8");
   return JSON.parse(raw) as OccupationsConfig;
+}
+
+export async function readOccupations(): Promise<OccupationsConfig> {
+  if (isMongoConfigured()) {
+    const col = await getAppCollection();
+    const doc = await col.findOne({ _id: "occupations" });
+    if (!doc) {
+      const seed = await readOccupationsFromFile();
+      await col.replaceOne(
+        { _id: "occupations" },
+        {
+          _id: "occupations",
+          occupations: seed.occupations,
+          updatedAt: new Date().toISOString(),
+        },
+        { upsert: true },
+      );
+      return seed;
+    }
+    const occupations = Array.isArray(doc.occupations)
+      ? (doc.occupations as string[])
+      : [];
+    return { occupations };
+  }
+  return readOccupationsFromFile();
 }
 
 export async function writeOccupations(
   config: OccupationsConfig,
 ): Promise<void> {
+  const occupations = config.occupations ?? [];
+  if (isMongoConfigured()) {
+    const col = await getAppCollection();
+    await col.replaceOne(
+      { _id: "occupations" },
+      {
+        _id: "occupations",
+        occupations,
+        updatedAt: new Date().toISOString(),
+      },
+      { upsert: true },
+    );
+    return;
+  }
+
   const tmp = `${OCCUPATIONS_FILE}.${process.pid}.tmp`;
-  const payload = JSON.stringify(config, null, 2) + "\n";
+  const payload = JSON.stringify({ occupations }, null, 2) + "\n";
   await fs.writeFile(tmp, payload, "utf8");
   await fs.rename(tmp, OCCUPATIONS_FILE);
+}
+
+/** True when signup/roster/occupations persist to MongoDB Atlas. */
+export function isPersistentCloudStore(): boolean {
+  return isMongoConfigured();
 }

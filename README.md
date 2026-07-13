@@ -26,6 +26,8 @@ To bind a specific host/port:
 npm run dev -- -H 127.0.0.1 -p 3000
 ```
 
+Without `MONGODB_URI`, data is stored in local files (`data/store.json`, `config/occupations.json`). Copy [`.env.example`](.env.example) to `.env.local` if you want local MongoDB Atlas too.
+
 ## Compile & run production build on localhost
 
 ```bash
@@ -52,8 +54,53 @@ At **Sunday 22:00 UK**, both tabs roll to the next war weekend:
 - 约战报名 is archived and starts empty for the new week
 - 出战名单 “本周” jumps to the next Sat/Sun (past rosters stay under 历史存档)
 
-## Config
+## Config & persistence
 
 Edit occupations in [`config/occupations.json`](config/occupations.json), or use **流派配置** on the registration tab.
 
-Runtime data is stored in [`data/store.json`](data/store.json) on every change (signup + roster). Past signup weeks live in `registrationArchives`; past rosters stay keyed by date under **历史存档**. You can copy one day’s full sheet onto another day (with a replace warning).
+| Data | Where it lives |
+|------|----------------|
+| 约战报名 + 历史存档 + 出战名单 | `data/store.json` **or** MongoDB Atlas when `MONGODB_URI` is set |
+| 流派配置 names | `config/occupations.json` **or** MongoDB when `MONGODB_URI` is set |
+| 流派资料 files / links | [`glossary/`](glossary/) in GitHub (not in the backup DB) |
+
+You can copy one day’s full roster onto another day (with a replace warning).
+
+## MongoDB Atlas (recommended on Render)
+
+Render’s free web service **sleeps after ~15 minutes idle**. The local disk is wiped on sleep/redeploy, so UI edits that only lived in `data/store.json` on the server disappear.
+
+With **MongoDB Atlas** (free tier):
+
+1. Create a free cluster at [https://www.mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas)
+2. Database Access → create a user  
+3. Network Access → allow `0.0.0.0/0` (or Render’s IPs)  
+4. Connect → Drivers → copy the `mongodb+srv://…` URI  
+5. In **Render → your service → Environment**, set:
+   - `MONGODB_URI` = that connection string  
+   - `MONGODB_DB` = `wwm_guild` (optional; this is the default)
+6. Redeploy (or save env vars and trigger a deploy)
+
+After that, every UI save writes to Atlas. Refresh and sleep no longer wipe signup/roster/occupation data. The first request with an empty Atlas DB **seeds** from the repo’s `data/store.json` / `config/occupations.json` once.
+
+`render.yaml` already declares `MONGODB_URI` with `sync: false` so you paste the secret in the dashboard.
+
+## 数据备份 (export / import)
+
+Use **数据备份** on the site to download/upload a JSON of signup + archives + rosters + occupation names (not glossary files). Still useful for migration, local copies, or moving between file mode and Atlas.
+
+## Optional: weekly GitHub snapshot
+
+If you are **not** using Atlas, keep a weekly baseline in git:
+
+1. Live site → **数据备份** → **导出备份**
+2. Copy the `store` object into [`data/store.json`](data/store.json)
+3. Commit and push:
+
+```bash
+git add data/store.json
+git commit -m "Weekly data snapshot"
+git push
+```
+
+With Atlas configured, this weekly git habit is optional (cloud is the source of truth).
