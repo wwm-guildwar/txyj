@@ -259,6 +259,15 @@ select {
   border: 1px solid rgba(30, 58, 76, 0.15);
 }
 
+.add-signup-row {
+  margin-top: 0.75rem;
+}
+
+.add-signup-row .btn {
+  width: 100%;
+  text-align: center;
+}
+
 .sheet {
   width: 100%;
   border-collapse: collapse;

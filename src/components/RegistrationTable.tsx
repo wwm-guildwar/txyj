@@ -254,14 +254,6 @@ export default function RegistrationTable({
               周日 22:00 UK 自动换周
             </p>
           </div>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => void addRow()}
-            disabled={savingId === "new" || loading}
-          >
-            + 添加报名
-          </button>
         </header>
 
         <div className="week-nav">
@@ -508,6 +500,17 @@ export default function RegistrationTable({
               ))}
             </tbody>
           </table>
+        </div>
+
+        <div className="add-signup-row">
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => void addRow()}
+            disabled={savingId === "new" || loading}
+          >
+            + 添加报名
+          </button>
         </div>
       </section>
 
