@@ -568,7 +568,9 @@ export async function readGlossaryFile(params: {
   const id = params.id?.trim();
   const rel = params.path?.trim();
 
-  if (id && isMongoConfigured() && !id.startsWith("file:")) {
+  // Mongo item ids look like `file:<uuid>` (same prefix as legacy FS `file:<path>`).
+  // Always try the glossary meta → GridFS lookup first when Mongo is configured.
+  if (id && isMongoConfigured()) {
     const meta = await ensureMongoMeta();
     for (const cat of meta.categories) {
       const item = cat.items.find((i) => i.id === id && i.kind === "file");
@@ -589,11 +591,16 @@ export async function readGlossaryFile(params: {
         };
       }
     }
-    return null;
+    // Not in meta — fall through to filesystem for legacy file:<relative/path> ids.
   }
 
-  const fsRelative = rel || (id?.startsWith("file:") ? id.slice("file:".length) : null);
+  const fsRelative =
+    rel || (id?.startsWith("file:") ? id.slice("file:".length) : null);
   if (fsRelative) {
+    // UUID-style Mongo ids are not filesystem paths
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(fsRelative)) {
+      return null;
+    }
     const absolute = resolveGlossaryPath(fsRelative);
     if (!absolute) return null;
     try {
