@@ -1015,8 +1015,12 @@ function SlotNameField({
     const tags: string[] = [];
     if (slot.name) {
       const person = opts.find((r) => r.name === slot.name);
-      if (!person?.occupation.trim()) tags.push("未选流派");
-      if (person && isSubstituteForDay(person, warDay)) tags.push("替补");
+      if (!person) {
+        tags.push("手动加入");
+      } else {
+        if (!person.occupation.trim()) tags.push("未选流派");
+        if (isSubstituteForDay(person, warDay)) tags.push("替补");
+      }
     }
     return (
       <span className="slot-name-readonly">
