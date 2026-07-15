@@ -352,7 +352,7 @@ export default function RegistrationTable({
                 <th>本周可到场天数</th>
                 <th>预计出战流派</th>
                 <th className="col-sub-pair">替补</th>
-                <th>备注</th>
+                <th>备注（心法/职业变动等）</th>
                 <th className="col-actions" />
               </tr>
             </thead>
@@ -469,7 +469,7 @@ export default function RegistrationTable({
                     <input
                       className="cell-input"
                       value={row.notes}
-                      placeholder="心法/职业变动等"
+                      placeholder=""
                       onChange={(e) =>
                         setLocalRows((prev) =>
                           prev.map((r) =>
