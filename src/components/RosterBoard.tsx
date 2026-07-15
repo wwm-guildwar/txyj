@@ -789,7 +789,7 @@ export default function RosterBoard({
         {readOnly
           ? "当前为ReadOnly。可先选流派再浏览成员安排；用历史存档查看往期。"
           : "先选流派再选成员。可用「＋席位 / 删席位」调整每队人数。"}
-        「上塔」仅进攻可用，每队最多 {MAX_UPPER_TOWER_PER_SQUAD} 人。实际出战上限{" "}
+        仅进攻团成员可选开局上塔，每塔最多 {MAX_UPPER_TOWER_PER_SQUAD} 人。实际出战上限{" "}
         {MAX_ROSTER_SIZE} 人。当前可排：{eligible.length} 人（含替补）
         {!isCurrentWeek && (
           <> · 使用 {formatWeekendRange(weekend)} 的约战报名</>
