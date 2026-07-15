@@ -12,6 +12,20 @@ import type { Registration } from "@/lib/types";
 
 type Tab = "register" | "roster" | "glossary";
 
+function isTab(value: string | null): value is Tab {
+  return value === "register" || value === "roster" || value === "glossary";
+}
+
+function selectTabInUrl(next: Tab) {
+  const url = new URL(window.location.href);
+  if (next === "register") {
+    url.searchParams.delete("tab");
+  } else {
+    url.searchParams.set("tab", next);
+  }
+  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+}
+
 export default function HomePage() {
   const [tab, setTab] = useState<Tab>("register");
   const [occupations, setOccupations] = useState<string[]>([]);
@@ -47,6 +61,16 @@ export default function HomePage() {
     void loadAll();
   }, [loadAll]);
 
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("tab");
+    if (isTab(fromUrl)) setTab(fromUrl);
+  }, []);
+
+  function handleTabChange(next: Tab) {
+    setTab(next);
+    selectTabInUrl(next);
+  }
+
   function handleRegistrationsChange(
     next: Registration[] | ((prev: Registration[]) => Registration[]),
   ) {
@@ -72,21 +96,21 @@ export default function HomePage() {
         <button
           type="button"
           className={tab === "register" ? "tab active" : "tab"}
-          onClick={() => setTab("register")}
+          onClick={() => handleTabChange("register")}
         >
           约战报名
         </button>
         <button
           type="button"
           className={tab === "roster" ? "tab active" : "tab"}
-          onClick={() => setTab("roster")}
+          onClick={() => handleTabChange("roster")}
         >
           出战名单
         </button>
         <button
           type="button"
           className={tab === "glossary" ? "tab active" : "tab"}
-          onClick={() => setTab("glossary")}
+          onClick={() => handleTabChange("glossary")}
         >
           流派资料
         </button>
