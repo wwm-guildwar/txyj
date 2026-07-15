@@ -65,7 +65,7 @@ export default function OccupationsEditor({
       >
         <span>流派配置</span>
         <span className="muted">
-          {occupations.length} 项 · {readOnly ? "只读" : open ? "收起" : "展开"}
+          {occupations.length} 项 · {readOnly ? "ReadOnly" : open ? "收起" : "展开"}
         </span>
       </button>
 

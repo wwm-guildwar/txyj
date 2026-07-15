@@ -63,7 +63,7 @@ export default function AdminLogin({
     <section className="admin-bar panel" aria-label="管理员登录">
       {authenticated ? (
         <div className="admin-bar-inner">
-          <span className="admin-status">管理员已登录 · 可编辑出战名单与流派配置</span>
+          <span className="admin-status">管理员已登录 · 可编辑出战名单、流派配置与流派资料</span>
           <button
             type="button"
             className="btn btn-week"
@@ -77,7 +77,7 @@ export default function AdminLogin({
         <>
           <div className="admin-bar-inner">
             <span className="admin-status muted">
-              出战名单与流派配置为ReadOnly · 管理员请登录后编辑
+              出战名单、流派配置与流派资料为ReadOnly · 管理员请登录后编辑
             </span>
             <button
               type="button"

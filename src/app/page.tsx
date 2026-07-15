@@ -128,7 +128,7 @@ export default function HomePage() {
               />
             </div>
             <div hidden={tab !== "glossary"}>
-              <GlossaryBoard />
+              <GlossaryBoard readOnly={!canEditProtected} />
             </div>
             <div style={{ marginTop: "1.25rem" }}>
               <DataBackup
@@ -145,9 +145,7 @@ export default function HomePage() {
 
       <footer className="footer">
         <span>
-          每次选择后写入 data/store.json · 流派配置 config/occupations.json ·
-          资料库 glossary/ · 约战改动会同步到出战名单 · 周日 22:00 UK
-          自动换周归档 · Render 部署前请用「数据备份」导出
+          约战改动会同步到出战名单 · 周日 22:00 UK 自动换周归档
         </span>
       </footer>
     </div>

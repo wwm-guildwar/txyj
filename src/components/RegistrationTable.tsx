@@ -250,8 +250,7 @@ export default function RegistrationTable({
             <h2 className="panel-title">百业战约战报名</h2>
             <p className="panel-sub">
               {isCurrentWeek ? "本周可到场" : "往期存档"} ·{" "}
-              {formatWeekendRange(weekend)} · 共 {rows.length} 人 ·
-              周日 22:00 UK 自动换周
+              {formatWeekendRange(weekend)} · 共 {rows.length} 人
             </p>
           </div>
         </header>
@@ -408,9 +407,9 @@ export default function RegistrationTable({
                       ))}
                     </select>
                   </td>
-                  <td>
+                  <td className="col-occupation">
                     <select
-                      className="cell-select"
+                      className="pill pill-occupation"
                       value={row.occupation}
                       onChange={(e) =>
                         void updateRow(row.id, {

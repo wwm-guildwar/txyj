@@ -45,7 +45,7 @@ Stop the server with `Ctrl+C`.
 
 1. **约战报名** — Shared registration sheet (name, availability, occupation, 替补, notes). Week nav + **历史存档** for past weeks.
 2. **出战名单** — One roster per Saturday / Sunday. People are filtered by that day’s availability. Filter by occupation, then pick a name. Assigned players cannot be selected again. Max **30** people assigned (seat count can be higher).
-3. **流派资料** — Tips archive from [`glossary/`](glossary/). Per-occupation folders hold PDFs/images and/or a `links.json` for external URLs. See [`glossary/README.md`](glossary/README.md).
+3. **流派资料** — Tips archive. With `MONGODB_URI`, files/links live in Atlas (survive redeploy); admins upload/delete from the UI. Without Mongo, uses local [`glossary/`](glossary/).
 
 ## Weekly rollover
 

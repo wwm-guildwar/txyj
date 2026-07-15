@@ -1,9 +1,26 @@
 import { NextResponse } from "next/server";
-import { addGlossaryLink, listGlossary } from "@/lib/glossary";
+import { requireAdmin } from "@/lib/admin-guard";
+import { sortGlossaryOccupations } from "@/lib/glossary";
+import {
+  addGlossaryLink,
+  deleteGlossaryItem,
+  listGlossary,
+} from "@/lib/glossary-store";
 import { readOccupations } from "@/lib/store";
 
-/** Add an external link under a glossary category. */
+async function orderedList() {
+  const [listed, config] = await Promise.all([
+    listGlossary(),
+    readOccupations().catch(() => ({ occupations: [] as string[] })),
+  ]);
+  return sortGlossaryOccupations(listed, config.occupations ?? []);
+}
+
+/** Add an external link under a glossary category. Admin only. */
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const body = (await request.json()) as {
     occupation?: string;
     title?: string;
@@ -15,24 +32,36 @@ export async function POST(request: Request) {
       String(body.title ?? ""),
       String(body.url ?? ""),
     );
-    const [listed, config] = await Promise.all([
-      listGlossary(),
-      readOccupations().catch(() => ({ occupations: [] as string[] })),
-    ]);
-    const order = config.occupations ?? [];
-    const rank = new Map(order.map((name, i) => [name, i]));
-    const occupations = [...listed].sort((a, b) => {
-      if (a.name === "通用" && b.name !== "通用") return -1;
-      if (b.name === "通用" && a.name !== "通用") return 1;
-      const ai = rank.has(a.name) ? (rank.get(a.name) as number) : 999;
-      const bi = rank.has(b.name) ? (rank.get(b.name) as number) : 999;
-      if (ai !== bi) return ai - bi;
-      return a.name.localeCompare(b.name, "zh");
-    });
-    return NextResponse.json({ ok: true, occupations }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, occupations: await orderedList() },
+      { status: 201 },
+    );
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : "添加失败" },
+      { status: 400 },
+    );
+  }
+}
+
+/** Delete a link (or any item) by id. Admin only. */
+export async function DELETE(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
+  const body = (await request.json()) as {
+    occupation?: string;
+    id?: string;
+  };
+  try {
+    await deleteGlossaryItem(
+      String(body.occupation ?? ""),
+      String(body.id ?? ""),
+    );
+    return NextResponse.json({ ok: true, occupations: await orderedList() });
+  } catch (e) {
+    return NextResponse.json(
+      { error: e instanceof Error ? e.message : "删除失败" },
       { status: 400 },
     );
   }

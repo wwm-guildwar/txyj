@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { withBasePath } from "@/lib/paths";
 
 type GlossaryItem =
@@ -11,6 +11,7 @@ type GlossaryItem =
       filename: string;
       href: string;
       ext: string;
+      size?: number;
     }
   | {
       id: string;
@@ -24,7 +25,18 @@ type GlossaryOccupation = {
   items: GlossaryItem[];
 };
 
-export default function GlossaryBoard() {
+interface Props {
+  readOnly?: boolean;
+}
+
+function formatSize(bytes?: number): string {
+  if (bytes == null || !Number.isFinite(bytes)) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export default function GlossaryBoard({ readOnly = false }: Props) {
   const [occupations, setOccupations] = useState<GlossaryOccupation[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -33,6 +45,8 @@ export default function GlossaryBoard() {
   const [newCategory, setNewCategory] = useState("");
   const [linkTitle, setLinkTitle] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
+  const [fileTitle, setFileTitle] = useState("");
+  const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -59,6 +73,7 @@ export default function GlossaryBoard() {
   }, [load]);
 
   async function createCategory() {
+    if (readOnly) return;
     const name = newCategory.trim();
     if (!name) return;
     setSaving(true);
@@ -66,6 +81,7 @@ export default function GlossaryBoard() {
     try {
       const res = await fetch(withBasePath("/api/glossary"), {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
       });
@@ -81,13 +97,43 @@ export default function GlossaryBoard() {
     }
   }
 
+  async function deleteCategory(name: string) {
+    if (readOnly) return;
+    const ok = window.confirm(
+      `确定删除分类「${name}」及其全部资料？此操作不可撤销。`,
+    );
+    if (!ok) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch(withBasePath("/api/glossary"), {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "删除失败");
+      const list = (data.occupations ?? []) as GlossaryOccupation[];
+      setOccupations(list);
+      setOpenName((prev) =>
+        prev === name ? (list[0]?.name ?? null) : prev,
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "删除失败");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function addLink() {
-    if (!openName || !linkUrl.trim()) return;
+    if (readOnly || !openName || !linkUrl.trim()) return;
     setSaving(true);
     setError(null);
     try {
       const res = await fetch(withBasePath("/api/glossary/links"), {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           occupation: openName,
@@ -107,6 +153,60 @@ export default function GlossaryBoard() {
     }
   }
 
+  async function uploadFile(file: File) {
+    if (readOnly || !openName) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const form = new FormData();
+      form.set("occupation", openName);
+      if (fileTitle.trim()) form.set("title", fileTitle.trim());
+      form.set("file", file);
+      const res = await fetch(withBasePath("/api/glossary/upload"), {
+        method: "POST",
+        credentials: "include",
+        body: form,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "上传失败");
+      setOccupations(data.occupations ?? []);
+      setFileTitle("");
+      if (fileRef.current) fileRef.current.value = "";
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "上传失败");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function deleteItem(item: GlossaryItem) {
+    if (readOnly || !openName) return;
+    const label = item.kind === "file" ? item.filename : item.title;
+    const ok = window.confirm(`确定删除「${label}」？`);
+    if (!ok) return;
+    setSaving(true);
+    setError(null);
+    try {
+      const endpoint =
+        item.kind === "file"
+          ? "/api/glossary/file"
+          : "/api/glossary/links";
+      const res = await fetch(withBasePath(endpoint), {
+        method: "DELETE",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ occupation: openName, id: item.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? "删除失败");
+      setOccupations(data.occupations ?? []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "删除失败");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const active = occupations.find((o) => o.name === openName) ?? null;
 
   return (
@@ -115,7 +215,9 @@ export default function GlossaryBoard() {
         <div>
           <h2 className="panel-title">流派资料</h2>
           <p className="panel-sub">
-            本地文件放进 glossary/分类名/ 会自动出现 · 也可在此新建分类 / 加外链
+            {readOnly
+              ? "可查看 / 下载 · 仅管理员可上传、添加链接或删除"
+              : "可上传文件、添加外链、新建 / 删除分类"}
           </p>
         </div>
         <button
@@ -128,36 +230,42 @@ export default function GlossaryBoard() {
         </button>
       </header>
 
-      <div className="glossary-create">
-        <label>
-          新建分类
-          <input
-            value={newCategory}
-            placeholder="例如：通用、酒酒"
-            onChange={(e) => setNewCategory(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") void createCategory();
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          className="btn btn-primary"
-          disabled={saving || !newCategory.trim()}
-          onClick={() => void createCategory()}
-        >
-          创建
-        </button>
-      </div>
+      {readOnly && (
+        <p className="notice-banner">ReadOnly：管理员登录后可上传 / 删除资料。</p>
+      )}
+
+      {!readOnly && (
+        <div className="glossary-create">
+          <label>
+            新建分类
+            <input
+              value={newCategory}
+              placeholder="例如：九九、剑奶"
+              onChange={(e) => setNewCategory(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") void createCategory();
+              }}
+            />
+          </label>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={saving || !newCategory.trim()}
+            onClick={() => void createCategory()}
+          >
+            创建
+          </button>
+        </div>
+      )}
 
       {error && <p className="error-banner">{error}</p>}
       {loading ? (
         <p className="muted">加载资料库…</p>
       ) : occupations.length === 0 ? (
         <p className="muted">
-          还没有资料。上方输入分类名创建，或在{" "}
-          <code className="inline-code">glossary/</code>{" "}
-          建文件夹放入 PDF / docx 后点刷新。
+          {readOnly
+            ? "还没有资料。请联系管理员上传。"
+            : "还没有资料。上方输入分类名创建，再上传文件或添加外链。"}
         </p>
       ) : (
         <div className="glossary-layout">
@@ -182,19 +290,29 @@ export default function GlossaryBoard() {
           <div className="glossary-panel">
             {active && (
               <div key={active.name}>
-                <h3 className="glossary-occ-title">{active.name}</h3>
+                <div className="glossary-occ-head">
+                  <h3 className="glossary-occ-title">{active.name}</h3>
+                  {!readOnly && (
+                    <button
+                      type="button"
+                      className="btn btn-reset"
+                      disabled={saving}
+                      onClick={() => void deleteCategory(active.name)}
+                    >
+                      删除分类
+                    </button>
+                  )}
+                </div>
+
                 {active.items.length === 0 ? (
                   <p className="muted">
-                    此分类还是空的。把文件放进{" "}
-                    <code className="inline-code">
-                      glossary/{active.name}/
-                    </code>{" "}
-                    ，或在下方添加外链。
+                    此分类还是空的。
+                    {!readOnly && "请上传文件或添加外链。"}
                   </p>
                 ) : (
                   <ul className="glossary-list">
                     {active.items.map((item) => (
-                      <li key={item.id}>
+                      <li key={item.id} className="glossary-list-row">
                         <a
                           className="glossary-item"
                           href={item.href}
@@ -210,40 +328,91 @@ export default function GlossaryBoard() {
                           </span>
                           <span className="glossary-item-title">
                             {item.title}
+                            {item.kind === "file" && item.size != null && (
+                              <span className="muted glossary-item-size">
+                                {" "}
+                                · {formatSize(item.size)}
+                              </span>
+                            )}
                           </span>
-                          <span className="glossary-item-action">打开 ↗</span>
+                          <span className="glossary-item-action">
+                            {item.kind === "file" ? "打开 / 下载 ↗" : "打开 ↗"}
+                          </span>
                         </a>
+                        {!readOnly && (
+                          <button
+                            type="button"
+                            className="btn-icon"
+                            title="删除"
+                            disabled={saving}
+                            onClick={() => void deleteItem(item)}
+                          >
+                            ×
+                          </button>
+                        )}
                       </li>
                     ))}
                   </ul>
                 )}
 
-                <div className="glossary-add-link">
-                  <p className="hint">为此分类添加外链</p>
-                  <div className="glossary-add-link-row">
-                    <input
-                      value={linkTitle}
-                      placeholder="标题（可选）"
-                      onChange={(e) => setLinkTitle(e.target.value)}
-                    />
-                    <input
-                      value={linkUrl}
-                      placeholder="https://…"
-                      onChange={(e) => setLinkUrl(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") void addLink();
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      disabled={saving || !linkUrl.trim()}
-                      onClick={() => void addLink()}
-                    >
-                      添加链接
-                    </button>
-                  </div>
-                </div>
+                {!readOnly && (
+                  <>
+                    <div className="glossary-add-link">
+                      <p className="hint">上传文件（PDF / 图片 / Word 等，上限 10 MB）</p>
+                      <div className="glossary-add-link-row">
+                        <input
+                          value={fileTitle}
+                          placeholder="标题（可选，默认用文件名）"
+                          onChange={(e) => setFileTitle(e.target.value)}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          disabled={saving}
+                          onClick={() => fileRef.current?.click()}
+                        >
+                          选择文件上传
+                        </button>
+                        <input
+                          ref={fileRef}
+                          type="file"
+                          hidden
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) void uploadFile(file);
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="glossary-add-link">
+                      <p className="hint">添加外链</p>
+                      <div className="glossary-add-link-row">
+                        <input
+                          value={linkTitle}
+                          placeholder="标题（可选）"
+                          onChange={(e) => setLinkTitle(e.target.value)}
+                        />
+                        <input
+                          value={linkUrl}
+                          placeholder="https://…"
+                          onChange={(e) => setLinkUrl(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") void addLink();
+                          }}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          disabled={saving || !linkUrl.trim()}
+                          onClick={() => void addLink()}
+                        >
+                          添加链接
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </div>

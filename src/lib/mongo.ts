@@ -15,6 +15,7 @@ export type AppDoc = {
   registrationArchives?: unknown;
   rosters?: unknown;
   occupations?: string[];
+  categories?: unknown;
   [key: string]: unknown;
 };
 

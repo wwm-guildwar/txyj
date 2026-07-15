@@ -1,8 +1,21 @@
 # 流派资料库（glossary）
 
-按流派分子文件夹放攻略。网页「流派资料」页签会自动列出。
+网页「流派资料」页签列出各流派的攻略文件与外链。
 
-## 本地文件（PDF / Word / 图片）
+## 线上（MongoDB Atlas）
+
+配置 `MONGODB_URI` 后：
+
+- 资料存入 MongoDB（元数据 + GridFS 文件），**Render 重新部署不会丢失**
+- **管理员**可在网页上传 / 删除文件、添加外链、新建 / 删除分类
+- 一般访客只能查看与下载
+- 仓库里的 `glossary/` 仅在 Atlas 首次为空时作为**种子**导入一次
+
+单文件上限 **10 MB**。
+
+## 本地开发（未配置 Mongo）
+
+未设置 `MONGODB_URI` 时，读写本地文件夹：
 
 ```
 glossary/
@@ -10,22 +23,13 @@ glossary/
     治疗存活概率+5%.pdf
   通用/
     百业战：从入门到放弃1.0.docx
-```
-
-支持：`.pdf` `.docx` `.doc` `.png` `.jpg` `.webp` `.gif` `.txt` `.md`  
-标题默认用文件名（去掉扩展名）。新建文件夹并放入文件后，在网页点「刷新」即可；也可在 **流派资料** 页用「新建分类」创建空文件夹。
-
-## 外链（适合 尘尘 等）
-
-在流派文件夹里加 `links.json`：
-
-```
-glossary/
   尘尘/
     links.json
 ```
 
-`links.json` 示例：
+也可在网页用管理员账号上传 / 删改（需配置 `ADMIN_PASSWORD`）。
+
+## 外链 `links.json`（仅本地种子 / 无 Mongo 时）
 
 ```json
 {
@@ -33,15 +37,9 @@ glossary/
     {
       "title": "尘尘配装与手法",
       "url": "https://example.com/your-guide"
-    },
-    {
-      "title": "视频教学",
-      "url": "https://www.youtube.com/watch?v=..."
     }
   ]
 }
 ```
 
-同一文件夹可以同时有 PDF 和 `links.json`。
-
-改完后在网页点「刷新」，或重新打开「流派资料」页签即可。
+线上请优先用网页「添加外链」，不必再改 git 里的 `links.json`。

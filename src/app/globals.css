@@ -320,6 +320,10 @@ select {
   text-align: center;
 }
 
+.col-occupation {
+  min-width: 8.5rem;
+}
+
 .sub-check-pair {
   display: flex;
   flex-direction: column;
@@ -545,6 +549,13 @@ select {
 
 .pill-sun {
   background: var(--sun);
+}
+
+.pill-occupation {
+  background: var(--header);
+  min-width: 8.5rem;
+  max-width: 100%;
+  text-overflow: ellipsis;
 }
 
 .empty-cell {
@@ -1227,9 +1238,18 @@ select {
 }
 
 .glossary-occ-title {
-  margin: 0 0 0.85rem;
+  margin: 0;
   font-family: var(--font-serif), serif;
   font-size: 1.35rem;
+}
+
+.glossary-occ-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin: 0 0 0.85rem;
 }
 
 .glossary-list {
@@ -1239,6 +1259,21 @@ select {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+}
+
+.glossary-list-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.35rem;
+}
+
+.glossary-list-row .glossary-item {
+  flex: 1;
+  min-width: 0;
+}
+
+.glossary-item-size {
+  font-size: 0.85em;
 }
 
 .glossary-item {
