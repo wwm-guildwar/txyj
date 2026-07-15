@@ -138,6 +138,22 @@ export function dayName(day: WarDay): string {
   return day === "saturday" ? "周六" : "周日";
 }
 
+/** Format an ISO timestamp for display (UK time). */
+export function formatUpdatedAt(iso: string | undefined | null): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat("zh-CN", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+}
+
 export function availabilityMatchesDay(
   availability: "saturday" | "sunday" | "both",
   day: WarDay,

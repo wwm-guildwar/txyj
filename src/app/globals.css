@@ -194,6 +194,11 @@ select {
   opacity: 0.85;
 }
 
+.roster-updated {
+  font-size: 0.82rem;
+  opacity: 0.75;
+}
+
 .counter-badge {
   display: flex;
   align-items: baseline;

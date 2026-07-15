@@ -19,6 +19,7 @@ import {
   dayName,
   formatShortDate,
   formatUkDateLabel,
+  formatUpdatedAt,
   formatWeekendRange,
   getWarWeekend,
   shiftIsoDate,
@@ -432,6 +433,7 @@ export default function RosterBoard({
   const filled = roster ? countAssigned(roster) : 0;
   const total = roster ? countTotalSpots(roster) : 0;
   const atCap = filled >= MAX_ROSTER_SIZE;
+  const updatedLabel = roster ? formatUpdatedAt(roster.updatedAt) : null;
 
   return (
     <section className="panel">
@@ -439,6 +441,11 @@ export default function RosterBoard({
         <div>
           <h2 className="panel-title">出战名单</h2>
           <p className="panel-sub">{formatUkDateLabel(date, day)}</p>
+          {updatedLabel && (
+            <p className="panel-sub roster-updated muted">
+              最后更新 {updatedLabel}（UK）
+            </p>
+          )}
         </div>
         <div className={`counter-badge${atCap ? " at-cap" : ""}`} aria-live="polite">
           <span className="counter-num">{filled}</span>
