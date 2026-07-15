@@ -38,6 +38,8 @@ yarn-error.log*
 .vercel
 
 # misc local backups
+/data/store.json
+/config/occupations.json
 /data/store.backup.json
 /data/store.json.before-restore.json
 /data/*.tmp.json

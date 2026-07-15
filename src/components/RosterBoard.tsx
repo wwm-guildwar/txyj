@@ -34,6 +34,7 @@ interface Props {
   occupations: string[];
   /** Bump when signup data was persisted so roster reloads synced slots. */
   refreshKey?: number;
+  readOnly?: boolean;
 }
 
 const SQUAD_COLORS = ["squad-a", "squad-b", "squad-c"];
@@ -43,6 +44,7 @@ export default function RosterBoard({
   registrations,
   occupations,
   refreshKey = 0,
+  readOnly = false,
 }: Props) {
   const [currentWeekend, setCurrentWeekend] = useState(() => getWarWeekend());
   const [weekend, setWeekend] = useState<Weekend>(() => getWarWeekend());
@@ -186,6 +188,7 @@ export default function RosterBoard({
     resize?: Parameters<typeof resizeRoster>[1],
     replace = false,
   ) {
+    if (readOnly) return;
     setSaving(true);
     setError(null);
     try {
@@ -216,7 +219,7 @@ export default function RosterBoard({
       >
     >,
   ) {
-    if (!roster) return;
+    if (!roster || readOnly) return;
     const local = resizeRoster(roster, patch);
     setRoster(local);
     // replace: true — structural edits must not merge with stored sheet
@@ -230,7 +233,7 @@ export default function RosterBoard({
     slotIdx: number,
     patch: Partial<RosterSlot>,
   ) {
-    if (!roster) return;
+    if (!roster || readOnly) return;
     const next: DayRoster = structuredClone(roster);
     const squad = next[side][squadIdx];
     const prev = squad.slots[slotIdx];
@@ -315,7 +318,7 @@ export default function RosterBoard({
   }
 
   function handleAddSlot(side: "offense" | "defense", squadIdx: number) {
-    if (!roster) return;
+    if (!roster || readOnly) return;
     const next = addSquadSlot(roster, side, squadIdx);
     if (!next) {
       setError("每队最多 15 个席位");
@@ -331,7 +334,7 @@ export default function RosterBoard({
     squadIdx: number,
     slotIdx: number,
   ) {
-    if (!roster) return;
+    if (!roster || readOnly) return;
     const slot = roster[side][squadIdx]?.slots[slotIdx];
     if (slot?.name.trim()) {
       if (!confirm(`删除席位「${slot.name}」？该位置会从名单中移除。`)) return;
@@ -351,7 +354,7 @@ export default function RosterBoard({
   }
 
   async function duplicateTo(toDate: string, toDay: WarDay) {
-    if (!roster) return;
+    if (!roster || readOnly) return;
     const fromLabel = `${dayName(day)} ${formatShortDate(date)}`;
     const toLabel = `${dayName(toDay)} ${formatShortDate(toDate)}`;
     const ok = confirm(
@@ -398,6 +401,7 @@ export default function RosterBoard({
   }
 
   function resetToDefault() {
+    if (readOnly) return;
     const label = `${dayName(day)} ${formatShortDate(date)}`;
     setError(null);
     setNotice(null);
@@ -495,7 +499,7 @@ export default function RosterBoard({
           </button>
         </div>
 
-        {roster && (
+        {roster && !readOnly && (
           <div className="duplicate-row">
             {!dupOpen && !resetConfirmOpen ? (
               <>
@@ -612,11 +616,12 @@ export default function RosterBoard({
         )}
 
         {roster && (
-          <div className="config-row">
+          <div className={`config-row${readOnly ? " read-only" : ""}`}>
             <label>
               进攻队伍
               <select
                 value={roster.offenseSquadCount}
+                disabled={readOnly}
                 onChange={(e) =>
                   applyResize({
                     offenseSquadCount: Number(e.target.value) as 2 | 3,
@@ -632,6 +637,7 @@ export default function RosterBoard({
               <select
                 title="套用到所有进攻队（会统一各队席位数）"
                 value={roster.spotsPerOffenseSquad}
+                disabled={readOnly}
                 onChange={(e) =>
                   applyResize({
                     spotsPerOffenseSquad: Number(e.target.value),
@@ -649,6 +655,7 @@ export default function RosterBoard({
               防守队伍
               <select
                 value={roster.defenseSquadCount}
+                disabled={readOnly}
                 onChange={(e) =>
                   applyResize({
                     defenseSquadCount: Number(e.target.value) as 2 | 3,
@@ -664,6 +671,7 @@ export default function RosterBoard({
               <select
                 title="套用到所有防守队（会统一各队席位数）"
                 value={roster.spotsPerDefenseSquad}
+                disabled={readOnly}
                 onChange={(e) =>
                   applyResize({
                     spotsPerDefenseSquad: Number(e.target.value),
@@ -682,6 +690,9 @@ export default function RosterBoard({
         )}
       </div>
 
+      {readOnly && (
+        <p className="notice-banner">ReadOnly：管理员登录后可编辑名单与队形。</p>
+      )}
       {notice && <p className="notice-banner">{notice}</p>}
       {error && <p className="error-banner">{error}</p>}
 
@@ -721,6 +732,7 @@ export default function RosterBoard({
                 onAddSlot={() => handleAddSlot("offense", si)}
                 rosterFull={atCap}
                 warDay={day}
+                readOnly={readOnly}
               />
             ))}
           </div>
@@ -754,6 +766,7 @@ export default function RosterBoard({
                 onAddSlot={() => handleAddSlot("defense", si)}
                 rosterFull={atCap}
                 warDay={day}
+                readOnly={readOnly}
               />
             ))}
           </div>
@@ -761,7 +774,9 @@ export default function RosterBoard({
       )}
 
       <p className="hint">
-        先选流派再选成员。可用「＋席位 / 删席位」调整每队人数；用上周/下周或历史存档查看往期。
+        {readOnly
+          ? "当前为ReadOnly。可先选流派再浏览成员安排；用历史存档查看往期。"
+          : "先选流派再选成员。可用「＋席位 / 删席位」调整每队人数。"}
         「上塔」仅进攻可用，每队最多 {MAX_UPPER_TOWER_PER_SQUAD} 人。实际出战上限{" "}
         {MAX_ROSTER_SIZE} 人。当前可排：{eligible.length} 人（含替补）
         {!isCurrentWeek && (
@@ -804,6 +819,7 @@ interface SquadBlockProps {
   onAddSlot: () => void;
   rosterFull: boolean;
   warDay: WarDay;
+  readOnly?: boolean;
 }
 
 function SquadBlock({
@@ -824,6 +840,7 @@ function SquadBlock({
   onAddSlot,
   rosterFull,
   warDay,
+  readOnly = false,
 }: SquadBlockProps) {
   const upperTowerCount = onUpperTower
     ? slots.filter((s) => s.isUpperTower).length
@@ -845,6 +862,7 @@ function SquadBlock({
                 className="slot-occ"
                 title="选择流派以过滤成员"
                 value={slot.occupation}
+                disabled={readOnly}
                 onChange={(e) => onOccupation(slotIdx, e.target.value)}
               >
                 <option value="">全部流派</option>
@@ -864,6 +882,7 @@ function SquadBlock({
                 opts={opts}
                 lockNew={lockNew}
                 warDay={warDay}
+                readOnly={readOnly}
                 onClear={() => onClear(slotIdx)}
                 onAssign={(name) =>
                   onAssign(
@@ -881,6 +900,7 @@ function SquadBlock({
                   <input
                     type="checkbox"
                     checked={slot.isCaptain}
+                    disabled={readOnly}
                     onChange={(e) => onCaptain?.(slotIdx, e.target.checked)}
                   />
                   队长
@@ -899,14 +919,14 @@ function SquadBlock({
                   <input
                     type="checkbox"
                     checked={Boolean(slot.isUpperTower)}
-                    disabled={upperFull}
+                    disabled={readOnly || upperFull}
                     onChange={(e) => onUpperTower(slotIdx, e.target.checked)}
                   />
                   上塔
                 </label>
               )}
 
-              {slot.name && (
+              {slot.name && !readOnly && (
                 <button
                   type="button"
                   className="btn-icon"
@@ -917,31 +937,35 @@ function SquadBlock({
                 </button>
               )}
 
-              <button
-                type="button"
-                className="btn-icon btn-remove-slot"
-                title={
-                  canRemove ? "删除此席位" : "每队至少保留 1 个席位"
-                }
-                disabled={!canRemove}
-                onClick={() => onRemoveSlot(slotIdx)}
-              >
-                删席
-              </button>
+              {!readOnly && (
+                <button
+                  type="button"
+                  className="btn-icon btn-remove-slot"
+                  title={
+                    canRemove ? "删除此席位" : "每队至少保留 1 个席位"
+                  }
+                  disabled={!canRemove}
+                  onClick={() => onRemoveSlot(slotIdx)}
+                >
+                  删席
+                </button>
+              )}
             </div>
           );
         })}
-        <div className="slot-actions">
-          <button
-            type="button"
-            className="btn btn-add-slot"
-            onClick={onAddSlot}
-            disabled={slots.length >= 15}
-          >
-            ＋ 席位
-          </button>
-          <span className="muted slot-count">{slots.length} 席</span>
-        </div>
+        {!readOnly && (
+          <div className="slot-actions">
+            <button
+              type="button"
+              className="btn btn-add-slot"
+              onClick={onAddSlot}
+              disabled={slots.length >= 15}
+            >
+              ＋ 席位
+            </button>
+            <span className="muted slot-count">{slots.length} 席</span>
+          </div>
+        )}
       </div>
     </div>
   );
@@ -954,6 +978,7 @@ function SlotNameField({
   opts,
   lockNew,
   warDay,
+  readOnly,
   onClear,
   onAssign,
 }: {
@@ -961,6 +986,7 @@ function SlotNameField({
   opts: Registration[];
   lockNew: boolean;
   warDay: WarDay;
+  readOnly?: boolean;
   onClear: () => void;
   onAssign: (name: string) => void;
 }) {
@@ -977,6 +1003,21 @@ function SlotNameField({
   }, [slot.name, opts]);
 
   const selectValue = customMode ? OTHER_VALUE : slot.name;
+
+  if (readOnly) {
+    const tags: string[] = [];
+    if (slot.name) {
+      const person = opts.find((r) => r.name === slot.name);
+      if (!person?.occupation.trim()) tags.push("未选流派");
+      if (person && isSubstituteForDay(person, warDay)) tags.push("替补");
+    }
+    return (
+      <span className="slot-name-readonly">
+        {slot.name || "—"}
+        {tags.length ? `（${tags.join("·")}）` : ""}
+      </span>
+    );
+  }
 
   return (
     <span className="slot-name-wrap">

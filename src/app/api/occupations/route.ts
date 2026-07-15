@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-guard";
 import { readOccupations, writeOccupations } from "@/lib/store";
 
 export async function GET() {
@@ -7,6 +8,9 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const body = (await request.json()) as { occupations?: string[] };
   if (!Array.isArray(body.occupations)) {
     return NextResponse.json(

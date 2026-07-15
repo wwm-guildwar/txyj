@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-guard";
 import {
   countAssigned,
   enforceRosterCap,
@@ -16,6 +17,9 @@ import {
 
 /** Copy one day's roster onto another date, replacing any existing sheet. */
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const body = (await request.json()) as {
     fromDate?: string;
     toDate?: string;

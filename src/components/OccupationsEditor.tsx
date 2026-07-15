@@ -6,9 +6,14 @@ import { withBasePath } from "@/lib/paths";
 interface Props {
   occupations: string[];
   onChange: (occupations: string[]) => void;
+  readOnly?: boolean;
 }
 
-export default function OccupationsEditor({ occupations, onChange }: Props) {
+export default function OccupationsEditor({
+  occupations,
+  onChange,
+  readOnly = false,
+}: Props) {
   const [draft, setDraft] = useState("");
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -34,6 +39,7 @@ export default function OccupationsEditor({ occupations, onChange }: Props) {
   }
 
   function add() {
+    if (readOnly) return;
     const value = draft.trim();
     if (!value) return;
     if (occupations.includes(value)) {
@@ -45,6 +51,7 @@ export default function OccupationsEditor({ occupations, onChange }: Props) {
   }
 
   function remove(name: string) {
+    if (readOnly) return;
     void save(occupations.filter((o) => o !== name));
   }
 
@@ -57,47 +64,54 @@ export default function OccupationsEditor({ occupations, onChange }: Props) {
         aria-expanded={open}
       >
         <span>流派配置</span>
-        <span className="muted">{occupations.length} 项 · {open ? "收起" : "展开"}</span>
+        <span className="muted">
+          {occupations.length} 项 · {readOnly ? "只读" : open ? "收起" : "展开"}
+        </span>
       </button>
 
       {open && (
         <div className="config-body">
           <p className="hint">
-            在此增删报名表与出战名单中的流派选项。
-            <code>config/occupations.json</code>。
+            {readOnly
+              ? "仅管理员可增删流派选项。"
+              : "在此增删报名表与出战名单中的流派选项。"}
           </p>
           {error && <p className="error-banner">{error}</p>}
-          <div className="occ-add">
-            <input
-              value={draft}
-              placeholder="新流派名称，例如 0"
-              onChange={(e) => setDraft(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") add();
-              }}
-            />
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={saving || !draft.trim()}
-              onClick={add}
-            >
-              添加
-            </button>
-          </div>
+          {!readOnly && (
+            <div className="occ-add">
+              <input
+                value={draft}
+                placeholder="新流派名称，例如 0"
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") add();
+                }}
+              />
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={saving || !draft.trim()}
+                onClick={add}
+              >
+                添加
+              </button>
+            </div>
+          )}
           <ul className="occ-list">
             {occupations.map((o) => (
               <li key={o}>
                 <span>{o}</span>
-                <button
-                  type="button"
-                  className="btn-icon"
-                  title="移除"
-                  disabled={saving}
-                  onClick={() => remove(o)}
-                >
-                  ×
-                </button>
+                {!readOnly && (
+                  <button
+                    type="button"
+                    className="btn-icon"
+                    title="移除"
+                    disabled={saving}
+                    onClick={() => remove(o)}
+                  >
+                    ×
+                  </button>
+                )}
               </li>
             ))}
           </ul>

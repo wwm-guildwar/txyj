@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import AdminLogin from "@/components/AdminLogin";
 import DataBackup from "@/components/DataBackup";
 import GlossaryBoard from "@/components/GlossaryBoard";
 import OccupationsEditor from "@/components/OccupationsEditor";
@@ -18,17 +19,25 @@ export default function HomePage() {
   const [loaded, setLoaded] = useState(false);
   const [rosterRefreshKey, setRosterRefreshKey] = useState(0);
   const [dataRefreshKey, setDataRefreshKey] = useState(0);
+  const [adminRequired, setAdminRequired] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+
+  const canEditProtected = !adminRequired || authenticated;
 
   const loadAll = useCallback(async () => {
     try {
-      const [occRes, regRes] = await Promise.all([
+      const [occRes, regRes, authRes] = await Promise.all([
         fetch(withBasePath("/api/occupations")),
         fetch(withBasePath("/api/registrations")),
+        fetch(withBasePath("/api/auth/session"), { credentials: "include" }),
       ]);
       const occData = await occRes.json();
       const regData = await regRes.json();
+      const authData = await authRes.json();
       setOccupations(occData.occupations ?? []);
       setRegistrations(regData.registrations ?? []);
+      setAdminRequired(Boolean(authData.adminRequired));
+      setAuthenticated(Boolean(authData.authenticated));
     } finally {
       setLoaded(true);
     }
@@ -83,6 +92,12 @@ export default function HomePage() {
         </button>
       </nav>
 
+      <AdminLogin
+        adminRequired={adminRequired}
+        authenticated={authenticated}
+        onAuthChange={setAuthenticated}
+      />
+
       <main className="main">
         {!loaded ? (
           <p className="muted">加载中…</p>
@@ -100,6 +115,7 @@ export default function HomePage() {
                 <OccupationsEditor
                   occupations={occupations}
                   onChange={setOccupations}
+                  readOnly={!canEditProtected}
                 />
               </div>
             </div>
@@ -108,6 +124,7 @@ export default function HomePage() {
                 registrations={registrations}
                 occupations={occupations}
                 refreshKey={rosterRefreshKey + dataRefreshKey}
+                readOnly={!canEditProtected}
               />
             </div>
             <div hidden={tab !== "glossary"}>

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-guard";
 import {
   countAssigned,
   createEmptyRoster,
@@ -58,6 +59,9 @@ export async function GET(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   const body = (await request.json()) as {
     roster?: DayRoster;
     resize?: Partial<

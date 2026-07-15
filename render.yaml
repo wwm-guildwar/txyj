@@ -16,3 +16,8 @@ services:
         value: wwm_guild
       - key: DATA_RETENTION_WEEKS
         value: "2"
+      # Shared admin login for 出战名单 + 流派配置 edits (set secret in dashboard).
+      - key: ADMIN_USERNAME
+        value: admin
+      - key: ADMIN_PASSWORD
+        sync: false
