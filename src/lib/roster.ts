@@ -199,7 +199,9 @@ export function resizeRoster(
       : defaultSpotsFromSquads(defense, spotsPerDefenseSquad),
     offense,
     defense,
-    updatedAt: new Date().toISOString(),
+    // Preserve sheet timestamp — callers that mean a real edit (PUT / add-remove
+    // seat) stamp updatedAt themselves. GET normalization must not refresh it.
+    updatedAt: roster.updatedAt,
   };
 }
 

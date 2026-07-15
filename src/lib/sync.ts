@@ -30,9 +30,11 @@ function patchRosterSlots(
   oldName: string,
   next: Registration | null,
 ): void {
+  let touched = false;
   for (const squad of [...roster.offense, ...roster.defense]) {
     for (const slot of squad.slots) {
       if (slot.name.trim() !== oldName) continue;
+      touched = true;
       if (!next || !next.name.trim()) {
         slot.name = "";
         slot.occupation = "";
@@ -46,5 +48,7 @@ function patchRosterSlots(
       }
     }
   }
-  roster.updatedAt = new Date().toISOString();
+  if (touched) {
+    roster.updatedAt = new Date().toISOString();
+  }
 }

@@ -35,10 +35,13 @@ export async function GET(request: Request) {
         };
       }
 
+      const previousUpdatedAt = roster.updatedAt;
       const normalized = resizeRoster(enforceRosterCap(roster), {
         offenseSquadCount: roster.offenseSquadCount,
         defenseSquadCount: roster.defenseSquadCount,
       });
+      // Never treat a page load / normalize as an edit — keep last admin touch.
+      normalized.updatedAt = previousUpdatedAt;
       const dirty = JSON.stringify(normalized) !== JSON.stringify(roster);
       if (dirty) {
         data.rosters[date] = normalized;

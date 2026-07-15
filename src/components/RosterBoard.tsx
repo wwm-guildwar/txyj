@@ -52,6 +52,7 @@ export default function RosterBoard({
   const [day, setDay] = useState<WarDay>("saturday");
   const date = day === "saturday" ? weekend.saturday : weekend.sunday;
   const [roster, setRoster] = useState<DayRoster | null>(null);
+  const [rosterSaved, setRosterSaved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -173,6 +174,7 @@ export default function RosterBoard({
         }
       }
       setRoster(loaded);
+      setRosterSaved(!data.unsaved);
     } catch (e) {
       setError(e instanceof Error ? e.message : "无法加载出战名单");
     } finally {
@@ -201,6 +203,7 @@ export default function RosterBoard({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setRoster(data.roster);
+      setRosterSaved(true);
       setArchiveKey((k) => k + 1);
     } catch (e) {
       setError(e instanceof Error ? e.message : "保存失败");
@@ -393,6 +396,7 @@ export default function RosterBoard({
       );
       setDay(toDay);
       setRoster(data.roster);
+      setRosterSaved(true);
       setArchiveKey((k) => k + 1);
     } catch (e) {
       setError(e instanceof Error ? e.message : "复制失败");
@@ -433,7 +437,8 @@ export default function RosterBoard({
   const filled = roster ? countAssigned(roster) : 0;
   const total = roster ? countTotalSpots(roster) : 0;
   const atCap = filled >= MAX_ROSTER_SIZE;
-  const updatedLabel = roster ? formatUpdatedAt(roster.updatedAt) : null;
+  const updatedLabel =
+    roster && rosterSaved ? formatUpdatedAt(roster.updatedAt) : null;
 
   return (
     <section className="panel">
