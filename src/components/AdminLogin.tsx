@@ -81,8 +81,9 @@ export default function AdminLogin({
               className="btn btn-week admin-widget-btn admin-widget-trigger"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
+              aria-label={open ? "收起管理员登录" : "打开管理员登录"}
             >
-              {open ? "收起" : "管理"}
+              {open ? "收起" : "⚙"}
             </button>
           </div>
           {open && (

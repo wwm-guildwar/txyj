@@ -113,6 +113,10 @@ select {
   color: rgba(245, 247, 246, 0.92);
   border-color: rgba(245, 247, 246, 0.28);
   background: rgba(255, 255, 255, 0.12);
+  min-width: 2.1rem;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.95rem;
+  line-height: 1;
 }
 
 .admin-widget-trigger:hover:not(:disabled) {
@@ -1446,12 +1450,17 @@ select {
 
   .hero {
     padding: 2rem 1.25rem 1.75rem;
+    overflow: visible;
   }
 
   .admin-widget {
     top: 0.75rem;
     right: 1rem;
     max-width: calc(100% - 2rem);
+  }
+
+  .admin-widget-form {
+    width: min(18rem, calc(100vw - 2.5rem));
   }
 
   .slot-name,
