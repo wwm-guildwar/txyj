@@ -114,7 +114,6 @@ export function formatUkDateLabel(isoDate: string, day: WarDay): string {
     timeZone: "UTC",
     month: "numeric",
     day: "numeric",
-    weekday: "short",
   }).format(date);
   const dayNameLabel = day === "saturday" ? "周六" : "周日";
   return `${dayNameLabel} ${label} · 19:30 UK`;
