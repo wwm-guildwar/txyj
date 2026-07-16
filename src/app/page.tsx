@@ -89,7 +89,7 @@ export default function HomePage() {
           onAuthChange={setAuthenticated}
         />
         <div className="hero-inner">
-          <p className="brand">Where Winds Meet</p>
+          <p className="brand">WWM</p>
           <h1 className="hero-title">天下一家百业战 · 指挥台</h1>
           <p className="hero-sub">
             报名 · 排阵 · 周六 / 周日 19:30 UK

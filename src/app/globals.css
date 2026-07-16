@@ -90,6 +90,16 @@ select {
   flex-direction: column;
   align-items: flex-end;
   max-width: calc(100% - 2rem);
+}
+
+.admin-widget--compact {
+  padding: 0;
+  border: none;
+  background: transparent;
+  backdrop-filter: none;
+}
+
+.admin-widget--panel {
   padding: 0.55rem 0.65rem;
   border-radius: 10px;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -110,9 +120,9 @@ select {
 }
 
 .admin-widget-trigger {
-  color: rgba(245, 247, 246, 0.92);
-  border-color: rgba(245, 247, 246, 0.28);
-  background: rgba(255, 255, 255, 0.12);
+  color: rgba(245, 247, 246, 0.82);
+  border: none;
+  background: transparent;
   min-width: 2.1rem;
   padding: 0.35rem 0.55rem;
   font-size: 0.95rem;
@@ -120,8 +130,7 @@ select {
 }
 
 .admin-widget-trigger:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(245, 247, 246, 0.4);
+  background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
 }
 

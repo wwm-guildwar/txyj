@@ -60,7 +60,10 @@ export default function AdminLogin({
   }
 
   return (
-    <section className="admin-widget" aria-label="管理员登录">
+    <section
+      className={`admin-widget${authenticated || open ? " admin-widget--panel" : " admin-widget--compact"}`}
+      aria-label="管理员登录"
+    >
       {authenticated ? (
         <div className="admin-widget-row">
           <span className="admin-status">管理员已登录</span>
@@ -78,7 +81,7 @@ export default function AdminLogin({
           <div className="admin-widget-row">
             <button
               type="button"
-              className="btn btn-week admin-widget-btn admin-widget-trigger"
+              className="btn admin-widget-btn admin-widget-trigger"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-label={open ? "收起管理员登录" : "打开管理员登录"}
