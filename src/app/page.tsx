@@ -83,6 +83,11 @@ export default function HomePage() {
     <div className="app-shell">
       <header className="hero">
         <div className="hero-mist" aria-hidden />
+        <AdminLogin
+          adminRequired={adminRequired}
+          authenticated={authenticated}
+          onAuthChange={setAuthenticated}
+        />
         <div className="hero-inner">
           <p className="brand">Where Winds Meet</p>
           <h1 className="hero-title">天下一家百业战 · 指挥台</h1>
@@ -115,12 +120,6 @@ export default function HomePage() {
           流派资料
         </button>
       </nav>
-
-      <AdminLogin
-        adminRequired={adminRequired}
-        authenticated={authenticated}
-        onAuthChange={setAuthenticated}
-      />
 
       <main className="main">
         {!loaded ? (

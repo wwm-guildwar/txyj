@@ -60,13 +60,13 @@ export default function AdminLogin({
   }
 
   return (
-    <section className="admin-bar panel" aria-label="管理员登录">
+    <section className="admin-widget" aria-label="管理员登录">
       {authenticated ? (
-        <div className="admin-bar-inner">
-          <span className="admin-status">管理员已登录 · 可编辑出战名单、流派配置与流派资料</span>
+        <div className="admin-widget-row">
+          <span className="admin-status">管理员已登录</span>
           <button
             type="button"
-            className="btn btn-week"
+            className="btn btn-week admin-widget-btn"
             disabled={busy}
             onClick={() => void logout()}
           >
@@ -75,21 +75,18 @@ export default function AdminLogin({
         </div>
       ) : (
         <>
-          <div className="admin-bar-inner">
-            <span className="admin-status muted">
-              出战名单、流派配置与流派资料为ReadOnly · 管理员请登录后编辑
-            </span>
+          <div className="admin-widget-row">
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn btn-week admin-widget-btn admin-widget-trigger"
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
             >
-              {open ? "收起" : "管理员登录"}
+              {open ? "收起" : "管理"}
             </button>
           </div>
           {open && (
-            <form className="admin-login-form" onSubmit={(e) => void login(e)}>
+            <form className="admin-login-form admin-widget-form" onSubmit={(e) => void login(e)}>
               {error && <p className="error-banner">{error}</p>}
               <label>
                 用户名

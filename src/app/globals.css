@@ -81,6 +81,46 @@ select {
   margin: 0 auto;
 }
 
+.admin-widget {
+  position: absolute;
+  top: 0.75rem;
+  right: 1rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  max-width: calc(100% - 2rem);
+  padding: 0.55rem 0.65rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(18, 32, 28, 0.24);
+  backdrop-filter: blur(4px);
+}
+
+.admin-widget-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.admin-widget-btn {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.admin-widget-trigger {
+  color: rgba(245, 247, 246, 0.92);
+  border-color: rgba(245, 247, 246, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.admin-widget-trigger:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(245, 247, 246, 0.4);
+  color: #ffffff;
+}
+
 .brand {
   margin: 0 0 0.4rem;
   font-family: var(--font-serif), serif;
@@ -1124,7 +1164,8 @@ select {
 }
 
 .admin-status {
-  font-size: 0.9rem;
+  font-size: 0.82rem;
+  color: rgba(245, 247, 246, 0.92);
 }
 
 .admin-login-form {
@@ -1137,6 +1178,21 @@ select {
   border-top: 1px solid rgba(26, 36, 32, 0.08);
 }
 
+.admin-widget-form {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  width: min(16rem, 100%);
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: stretch;
+}
+
+.admin-widget-form label {
+  width: 100%;
+  color: rgba(245, 247, 246, 0.9);
+}
+
 .admin-login-form label {
   display: flex;
   flex-direction: column;
@@ -1145,11 +1201,17 @@ select {
 }
 
 .admin-login-form input {
-  min-width: 10rem;
+  width: 100%;
+  min-width: 0;
   border: 1px solid rgba(26, 36, 32, 0.15);
   border-radius: 6px;
   padding: 0.45rem 0.65rem;
   background: white;
+  color: var(--ink);
+}
+
+.admin-widget-form .btn {
+  width: 100%;
 }
 
 .slot-name-readonly {
@@ -1384,6 +1446,12 @@ select {
 
   .hero {
     padding: 2rem 1.25rem 1.75rem;
+  }
+
+  .admin-widget {
+    top: 0.75rem;
+    right: 1rem;
+    max-width: calc(100% - 2rem);
   }
 
   .slot-name,
