@@ -19,7 +19,7 @@ export interface RosterSlot {
   name: string;
   occupation: string;
   isCaptain: boolean;
-  /** Marked to push upper tower (上塔). Max 3 per squad. */
+  /** Marked to push upper tower (上塔). Max 3 per squad (offense or defense). */
   isUpperTower: boolean;
   /** Per-seat edit time — used to merge concurrent edits to different seats. */
   updatedAt?: string;

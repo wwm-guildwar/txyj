@@ -167,12 +167,6 @@ export default function RosterBoard({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       const loaded = data.roster as DayRoster;
-      // 上塔 is offense-only — clear any legacy defense flags
-      for (const squad of loaded.defense) {
-        for (const slot of squad.slots) {
-          slot.isUpperTower = false;
-        }
-      }
       setRoster(loaded);
       setRosterSaved(!data.unsaved);
     } catch (e) {
@@ -261,12 +255,8 @@ export default function RosterBoard({
       }
     }
 
-    // Offense only: at most 3 people marked 上塔 per squad
-    if (
-      side === "offense" &&
-      nextSlot.isUpperTower &&
-      !prev.isUpperTower
-    ) {
+    // At most 3 people marked 上塔 per squad (offense or defense)
+    if (nextSlot.isUpperTower && !prev.isUpperTower) {
       const upperCount = squad.slots.filter(
         (s, i) => i !== slotIdx && s.isUpperTower,
       ).length;
@@ -274,11 +264,6 @@ export default function RosterBoard({
         setError(`每队最多 ${MAX_UPPER_TOWER_PER_SQUAD} 人上塔`);
         return;
       }
-    }
-
-    // Defense never uses 上塔
-    if (side === "defense") {
-      nextSlot.isUpperTower = false;
     }
 
     squad.slots[slotIdx] = nextSlot;
@@ -771,6 +756,9 @@ export default function RosterBoard({
                 onCaptain={(slotIdx, isCaptain) =>
                   updateSlot("defense", si, slotIdx, { isCaptain })
                 }
+                onUpperTower={(slotIdx, isUpperTower) =>
+                  updateSlot("defense", si, slotIdx, { isUpperTower })
+                }
                 onClear={(slotIdx) => clearSlot("defense", si, slotIdx)}
                 onRemoveSlot={(slotIdx) =>
                   handleRemoveSlot("defense", si, slotIdx)
@@ -787,9 +775,9 @@ export default function RosterBoard({
 
       <p className="hint">
         {readOnly
-          ? "当前为ReadOnly。可先选流派再浏览成员安排；用历史存档查看往期。"
-          : "先选流派再选成员。可用「＋席位 / 删席位」调整每队人数。"}
-        仅进攻团成员可选开局上塔，每塔最多 {MAX_UPPER_TOWER_PER_SQUAD} 人。实际出战上限{" "}
+          ? "当前为ReadOnly。"
+          : "可用「＋席位 / 删席」调整每队人数。"}
+        每个小队最多 {MAX_UPPER_TOWER_PER_SQUAD} 人上塔（人墙）。实际出战上限{" "}
         {MAX_ROSTER_SIZE} 人。当前可排：{eligible.length} 人（含替补）
         {!isCurrentWeek && (
           <> · 使用 {formatWeekendRange(weekend)} 的约战报名</>

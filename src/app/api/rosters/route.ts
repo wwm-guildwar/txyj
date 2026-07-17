@@ -117,12 +117,6 @@ export async function PUT(request: Request) {
         merged.updatedAt = new Date().toISOString();
       }
 
-      for (const squad of merged.defense) {
-        for (const slot of squad.slots) {
-          slot.isUpperTower = false;
-        }
-      }
-
       if (countAssigned(merged) > MAX_ROSTER_SIZE) {
         throw Object.assign(
           new Error(`出战名单最多 ${MAX_ROSTER_SIZE} 人`),

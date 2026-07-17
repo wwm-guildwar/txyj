@@ -350,13 +350,6 @@ export function mergeDayRosters(
   const offense = mergeSquadSide(primary.offense, secondary.offense);
   const defense = mergeSquadSide(primary.defense, secondary.defense);
 
-  // Defense never uses 上塔
-  for (const squad of defense) {
-    for (const slot of squad.slots) {
-      slot.isUpperTower = false;
-    }
-  }
-
   const offenseSquadCount = Math.min(
     3,
     Math.max(2, offense.length),
@@ -418,7 +411,7 @@ export function filterRosterToWeekSignups(
   let kept = 0;
   let cleared = 0;
 
-  const scrubSide = (squads: Squad[], allowUpperTower: boolean) => {
+  const scrubSide = (squads: Squad[]) => {
     for (const squad of squads) {
       for (const slot of squad.slots) {
         const name = slot.name.trim();
@@ -442,23 +435,20 @@ export function filterRosterToWeekSignups(
         }
         slot.name = reg.name.trim();
         slot.occupation = regOcc || slotOcc;
-        if (!allowUpperTower) slot.isUpperTower = false;
         kept += 1;
       }
-      // Cap 上塔 after clears
-      if (allowUpperTower) {
-        let upper = 0;
-        for (const s of squad.slots) {
-          if (!s.isUpperTower) continue;
-          upper += 1;
-          if (upper > MAX_UPPER_TOWER_PER_SQUAD) s.isUpperTower = false;
-        }
+      // Cap 上塔 after clears (offense and defense, max 3 per squad)
+      let upper = 0;
+      for (const s of squad.slots) {
+        if (!s.isUpperTower) continue;
+        upper += 1;
+        if (upper > MAX_UPPER_TOWER_PER_SQUAD) s.isUpperTower = false;
       }
     }
   };
 
-  scrubSide(next.offense, true);
-  scrubSide(next.defense, false);
+  scrubSide(next.offense);
+  scrubSide(next.defense);
   next.updatedAt = new Date().toISOString();
 
   return { roster: enforceRosterCap(next), kept, cleared };
