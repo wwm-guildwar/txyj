@@ -233,6 +233,23 @@ select {
   align-items: center;
 }
 
+.roster-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn-export {
+  background: #315f78;
+  color: white;
+  font-weight: 700;
+}
+
+.btn-export:hover:not(:disabled) {
+  background: #244c63;
+}
+
 .panel-title {
   margin: 0;
   font-family: var(--font-serif), serif;
@@ -995,6 +1012,160 @@ select {
 
 .squad-rows {
   padding: 0.25rem 0.45rem 0.25rem 2.15rem;
+}
+
+.roster-export-stage {
+  position: fixed;
+  left: -20000px;
+  top: 0;
+  z-index: -1;
+  width: 1080px;
+  pointer-events: none;
+}
+
+.roster-export-card {
+  width: 1080px;
+  padding: 30px 34px 34px;
+  color: #1a2420;
+  background: #f8f5ee;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+.export-card-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 2px 18px;
+  border-bottom: 2px solid rgba(30, 58, 76, 0.14);
+  margin-bottom: 20px;
+}
+
+.export-card-header h2,
+.export-card-header p {
+  margin: 0;
+}
+
+.export-card-header h2 {
+  color: #1e3a4c;
+  font-family: var(--font-serif), serif;
+  font-size: 30px;
+  letter-spacing: 0.08em;
+}
+
+.export-card-header p {
+  color: #53615b;
+  font-size: 17px;
+}
+
+.export-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+
+.export-side-title {
+  margin: 0 0 10px;
+  font-family: var(--font-serif), serif;
+  font-size: 21px;
+  letter-spacing: 0.14em;
+}
+
+.export-offense-title {
+  color: #8a4b1f;
+}
+
+.export-defense-title {
+  color: #1e4a6c;
+}
+
+.export-squad {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(26, 36, 32, 0.1);
+  border-radius: 9px;
+  margin-bottom: 12px;
+}
+
+.export-squad-a {
+  background: #f3e6b8;
+}
+
+.export-squad-b {
+  background: #d4e8d0;
+}
+
+.export-squad-c {
+  background: #d4e0ea;
+}
+
+.export-squad-label {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 34px;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 6px;
+  border-right: 1px solid rgba(26, 36, 32, 0.09);
+  background: rgba(26, 36, 32, 0.055);
+  font-family: var(--font-serif), serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  writing-mode: vertical-rl;
+}
+
+.export-squad-rows {
+  padding: 6px 8px 6px 42px;
+}
+
+.export-slot-row {
+  display: grid;
+  min-height: 36px;
+  grid-template-columns: 104px minmax(0, 1fr) 68px 68px;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(26, 36, 32, 0.07);
+  font-size: 14px;
+}
+
+.export-slot-row:last-child {
+  border-bottom: 0;
+}
+
+.export-slot-occ {
+  overflow: hidden;
+  padding: 6px 8px;
+  border: 1px solid rgba(26, 36, 32, 0.1);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.72);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.export-slot-name {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.export-slot-name.is-empty {
+  color: rgba(44, 58, 52, 0.45);
+  font-weight: 400;
+}
+
+.export-mark {
+  color: #68746f;
+  white-space: nowrap;
+}
+
+.export-mark.is-checked {
+  color: #176b55;
+  font-weight: 700;
 }
 
 .slot-row {

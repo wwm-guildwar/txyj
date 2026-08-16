@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import {
   addSquadSlot,
   assignedNames,
@@ -29,6 +36,7 @@ import {
   type Weekend,
 } from "@/lib/week";
 import RosterArchive from "@/components/RosterArchive";
+import RosterExportCard from "@/components/RosterExportCard";
 import { withBasePath } from "@/lib/paths";
 
 interface Props {
@@ -42,6 +50,16 @@ interface Props {
 }
 
 const SQUAD_COLORS = ["squad-a", "squad-b", "squad-c"];
+
+/** Inline so the capture-only card stays off-screen even before CSS loads. */
+const EXPORT_STAGE_STYLE: CSSProperties = {
+  position: "fixed",
+  top: 0,
+  left: "-20000px",
+  width: "1080px",
+  zIndex: -1,
+  pointerEvents: "none",
+};
 const SPOT_OPTIONS = Array.from({ length: 15 }, (_, i) => i + 1);
 
 export default function RosterBoard({
@@ -64,6 +82,9 @@ export default function RosterBoard({
   const [archiveKey, setArchiveKey] = useState(0);
   const [dupOpen, setDupOpen] = useState(false);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const exportCardRef = useRef<HTMLDivElement>(null);
   const [dupSaturday, setDupSaturday] = useState(weekend.saturday);
   const [dupDay, setDupDay] = useState<WarDay>("sunday");
   const [weekOptions, setWeekOptions] = useState<Weekend[]>([]);
@@ -435,24 +456,67 @@ export default function RosterBoard({
   const filled = roster ? countAssigned(roster) : 0;
   const total = roster ? countTotalSpots(roster) : 0;
   const atCap = filled >= MAX_ROSTER_SIZE;
+  const rosterDateLabel = formatUkDateLabel(date, day);
   const updatedLabel =
     roster && rosterSaved ? formatUpdatedAt(roster.updatedAt) : null;
+
+  async function downloadRosterImage() {
+    const node = exportCardRef.current;
+    if (!node || !roster || exporting) return;
+
+    setExporting(true);
+    setExportError(null);
+    try {
+      await document.fonts.ready;
+      const { toPng } = await import("html-to-image");
+      const dataUrl = await toPng(node, {
+        backgroundColor: "#f8f5ee",
+        cacheBust: true,
+        pixelRatio: 2,
+      });
+      const link = document.createElement("a");
+      link.download = `出战名单-${date}-${dayName(day)}.png`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (e) {
+      setExportError(
+        e instanceof Error ? `图片生成失败：${e.message}` : "图片生成失败，请重试。",
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <section className="panel">
       <header className="panel-header roster-header">
         <div>
           <h2 className="panel-title">出战名单</h2>
-          <p className="panel-sub">{formatUkDateLabel(date, day)}</p>
+          <p className="panel-sub">{rosterDateLabel}</p>
           {updatedLabel && (
             <p className="panel-sub roster-updated muted">
               最后更新 {updatedLabel}（UK）
             </p>
           )}
         </div>
-        <div className={`counter-badge${atCap ? " at-cap" : ""}`} aria-live="polite">
-          <span className="counter-num">{filled}</span>
-          <span className="counter-label">/ {total} 人</span>
+        <div className="roster-header-actions">
+          <button
+            type="button"
+            className="btn btn-export"
+            disabled={!roster || loading || exporting}
+            onClick={() => void downloadRosterImage()}
+          >
+            {exporting ? "正在生成…" : "下载名单图片"}
+          </button>
+          <div
+            className={`counter-badge${atCap ? " at-cap" : ""}`}
+            aria-live="polite"
+          >
+            <span className="counter-num">{filled}</span>
+            <span className="counter-label">/ {total} 人</span>
+          </div>
         </div>
       </header>
 
@@ -705,6 +769,19 @@ export default function RosterBoard({
       )}
       {notice && <p className="notice-banner">{notice}</p>}
       {error && <p className="error-banner">{error}</p>}
+      {exportError && <p className="error-banner">{exportError}</p>}
+
+      {roster && (
+        <div
+          className="roster-export-stage"
+          aria-hidden="true"
+          style={EXPORT_STAGE_STYLE}
+        >
+          <div ref={exportCardRef}>
+            <RosterExportCard roster={roster} dateLabel={rosterDateLabel} />
+          </div>
+        </div>
+      )}
 
       {loading || !roster ? (
         <p className="muted">加载中…</p>
