@@ -148,6 +148,7 @@ export default function HomePage() {
                 occupations={occupations}
                 refreshKey={rosterRefreshKey + dataRefreshKey}
                 readOnly={!canEditProtected}
+                active={tab === "roster"}
               />
             </div>
             <div hidden={tab !== "glossary"}>

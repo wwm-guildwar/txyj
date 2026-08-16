@@ -21,6 +21,7 @@ import {
   formatUkDateLabel,
   formatUpdatedAt,
   formatWeekendRange,
+  getDefaultRosterDay,
   getWarWeekend,
   shiftIsoDate,
   shiftWeekend,
@@ -36,6 +37,8 @@ interface Props {
   /** Bump when signup data was persisted so roster reloads synced slots. */
   refreshKey?: number;
   readOnly?: boolean;
+  /** When true (出战名单 tab visible), apply time-based default week/day. */
+  active?: boolean;
 }
 
 const SQUAD_COLORS = ["squad-a", "squad-b", "squad-c"];
@@ -46,10 +49,11 @@ export default function RosterBoard({
   occupations,
   refreshKey = 0,
   readOnly = false,
+  active = false,
 }: Props) {
   const [currentWeekend, setCurrentWeekend] = useState(() => getWarWeekend());
   const [weekend, setWeekend] = useState<Weekend>(() => getWarWeekend());
-  const [day, setDay] = useState<WarDay>("saturday");
+  const [day, setDay] = useState<WarDay>(() => getDefaultRosterDay());
   const date = day === "saturday" ? weekend.saturday : weekend.sunday;
   const [roster, setRoster] = useState<DayRoster | null>(null);
   const [rosterSaved, setRosterSaved] = useState(false);
@@ -69,6 +73,15 @@ export default function RosterBoard({
   /** Signup sheet for the weekend currently shown on the roster (not always「本周」). */
   const [weekRegistrations, setWeekRegistrations] =
     useState<Registration[]>(registrations);
+
+  // On opening 出战名单: this week + Sat, or Sun during Sat 22:00–Sun 22:00 UK
+  useEffect(() => {
+    if (!active) return;
+    const next = getWarWeekend();
+    setCurrentWeekend(next);
+    setWeekend(next);
+    setDay(getDefaultRosterDay());
+  }, [active]);
 
   // Keep "本周" aligned with UK Sunday 22:00 rollover
   useEffect(() => {
@@ -471,7 +484,7 @@ export default function RosterBoard({
               className="btn btn-week"
               onClick={() => {
                 setWeekend(currentWeekend);
-                setDay("saturday");
+                setDay(getDefaultRosterDay());
               }}
             >
               回到本周

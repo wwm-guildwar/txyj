@@ -98,6 +98,18 @@ export function getActiveWeekKey(now = new Date()): string {
   return getWarWeekend(now).saturday;
 }
 
+/**
+ * Default 出战名单 day in UK time.
+ * Sat 22:00 → Sun 22:00: Sunday sheet; otherwise Saturday.
+ * (Sun 22:00+ already rolls `getWarWeekend` to next week.)
+ */
+export function getDefaultRosterDay(now = new Date()): WarDay {
+  const { weekday, hour } = ukParts(now);
+  if (weekday === 6 && hour >= 22) return "sunday";
+  if (weekday === 0 && hour < 22) return "sunday";
+  return "saturday";
+}
+
 export function weekendFromSaturday(saturday: string): Weekend {
   return { saturday, sunday: shiftIsoDate(saturday, 1) };
 }
