@@ -51,6 +51,24 @@ interface Props {
 
 const SQUAD_COLORS = ["squad-a", "squad-b", "squad-c"];
 
+function isTouchDevice(): boolean {
+  return window.matchMedia("(pointer: coarse)").matches;
+}
+
+/** Returns false when sharing is unavailable, blocked, or fails. */
+async function shareImageFile(blob: Blob, name: string): Promise<boolean> {
+  if (typeof File === "undefined" || !navigator.canShare) return false;
+  const file = new File([blob], name, { type: "image/png" });
+  if (!navigator.canShare({ files: [file] })) return false;
+  try {
+    await navigator.share({ files: [file] });
+    return true;
+  } catch (e) {
+    // Treat a user-cancelled share as handled; anything else falls back.
+    return e instanceof DOMException && e.name === "AbortError";
+  }
+}
+
 /** Inline so the capture-only card stays off-screen even before CSS loads. */
 const EXPORT_STAGE_STYLE: CSSProperties = {
   position: "fixed",
@@ -84,6 +102,9 @@ export default function RosterBoard({
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(
+    null,
+  );
   const exportCardRef = useRef<HTMLDivElement>(null);
   const [dupSaturday, setDupSaturday] = useState(weekend.saturday);
   const [dupDay, setDupDay] = useState<WarDay>("sunday");
@@ -188,6 +209,11 @@ export default function RosterBoard({
       void loadWeekOptions();
     }
   }, [dupOpen, weekend.saturday, day, loadWeekOptions]);
+
+  useEffect(() => {
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview.url);
+  }, [preview]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -468,18 +494,32 @@ export default function RosterBoard({
     setExportError(null);
     try {
       await document.fonts.ready;
-      const { toPng } = await import("html-to-image");
-      const dataUrl = await toPng(node, {
+      const { toBlob } = await import("html-to-image");
+      const blob = await toBlob(node, {
         backgroundColor: "#f8f5ee",
         cacheBust: true,
         pixelRatio: 2,
       });
+      if (!blob) throw new Error("浏览器未能生成图片");
+
+      const name = `出战名单-${date}-${dayName(day)}.png`;
+
+      // Phones: iOS Safari cannot save data URLs, so use the share sheet and
+      // fall back to an on-screen image the user can long-press to save.
+      if (isTouchDevice()) {
+        if (await shareImageFile(blob, name)) return;
+        setPreview({ url: URL.createObjectURL(blob), name });
+        return;
+      }
+
+      const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
-      link.download = `出战名单-${date}-${dayName(day)}.png`;
-      link.href = dataUrl;
+      link.download = name;
+      link.href = url;
       document.body.appendChild(link);
       link.click();
       link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
     } catch (e) {
       setExportError(
         e instanceof Error ? `图片生成失败：${e.message}` : "图片生成失败，请重试。",
@@ -770,6 +810,38 @@ export default function RosterBoard({
       {notice && <p className="notice-banner">{notice}</p>}
       {error && <p className="error-banner">{error}</p>}
       {exportError && <p className="error-banner">{exportError}</p>}
+
+      {preview && (
+        <div className="export-preview-backdrop" role="dialog" aria-modal="true">
+          <div className="export-preview">
+            <p className="export-preview-hint">
+              长按图片保存到相册；也可点击「下载图片」存到文件。
+            </p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- blob URL, not an optimizable asset */}
+            <img
+              className="export-preview-img"
+              src={preview.url}
+              alt="出战名单"
+            />
+            <div className="export-preview-actions">
+              <a
+                className="btn btn-export"
+                href={preview.url}
+                download={preview.name}
+              >
+                下载图片
+              </a>
+              <button
+                type="button"
+                className="btn btn-week"
+                onClick={() => setPreview(null)}
+              >
+                关闭
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {roster && (
         <div

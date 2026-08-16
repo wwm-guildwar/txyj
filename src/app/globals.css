@@ -1014,6 +1014,53 @@ select {
   padding: 0.25rem 0.45rem 0.25rem 2.15rem;
 }
 
+.export-preview-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(16, 24, 20, 0.62);
+}
+
+.export-preview {
+  display: flex;
+  max-height: 90vh;
+  width: min(100%, 640px);
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: auto;
+  border-radius: var(--radius);
+  background: #fffdf8;
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.export-preview-hint {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.export-preview-img {
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(26, 36, 32, 0.12);
+  border-radius: 8px;
+}
+
+.export-preview-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+.export-preview-actions .btn {
+  text-decoration: none;
+}
+
 .roster-export-stage {
   position: fixed;
   left: -20000px;
