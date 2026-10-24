@@ -629,7 +629,7 @@ export default function RosterBoard({
                   type="button"
                   className="btn btn-reset"
                   disabled={saving}
-                  title="清空人员并恢复默认队形（进攻 2×8、防守 3×5）"
+                  title="清空人员并恢复默认队形（进攻 3×5、防守 3×5）"
                   onClick={() => {
                     setDupOpen(false);
                     setResetConfirmOpen(true);
@@ -642,7 +642,7 @@ export default function RosterBoard({
               <div className="reset-confirm">
                 <p className="reset-confirm-msg">
                   确定吗？将清空「{dayName(day)} {formatShortDate(date)}」所有已排人员，
-                  并恢复默认空表（进攻 2×8、防守 3×5）。此操作不可撤销。
+                  并恢复默认空表（进攻 3×5、防守 3×5）。此操作不可撤销。
                 </p>
                 <div className="reset-confirm-actions">
                   <button

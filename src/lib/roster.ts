@@ -128,9 +128,9 @@ export function defaultSpotsFromSquads(squads: Squad[], fallback: number): numbe
 export function createEmptyRoster(
   date: string,
   day: WarDay,
-  offenseSquadCount: 2 | 3 = 2,
+  offenseSquadCount: 2 | 3 = 3,
   defenseSquadCount: 2 | 3 = 3,
-  spotsPerOffenseSquad = 8,
+  spotsPerOffenseSquad = 5,
   spotsPerDefenseSquad = 5,
 ): DayRoster {
   const offSpots = clampSpotCount(spotsPerOffenseSquad);
