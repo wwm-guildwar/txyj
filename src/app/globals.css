@@ -1171,7 +1171,7 @@ select {
 .export-slot-row {
   display: grid;
   min-height: 36px;
-  grid-template-columns: 104px minmax(0, 1fr) 68px 68px;
+  grid-template-columns: 104px minmax(0, 1fr) 68px 88px;
   gap: 8px;
   align-items: center;
   padding: 4px 0;

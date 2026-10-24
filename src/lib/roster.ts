@@ -7,7 +7,7 @@ export const MAX_ROSTER_SIZE = 30;
 const TOWER_POSITIONS_2 = ["上塔", "下塔"];
 const TOWER_POSITIONS_3 = ["上塔", "中塔", "下塔"];
 
-/** Max people marked 上塔 within a single squad. */
+/** Max people marked 上人墙 within a single squad. */
 export const MAX_UPPER_TOWER_PER_SQUAD = 3;
 
 const MIN_SLOTS_PER_SQUAD = 1;
@@ -437,7 +437,7 @@ export function filterRosterToWeekSignups(
         slot.occupation = regOcc || slotOcc;
         kept += 1;
       }
-      // Cap 上塔 after clears (offense and defense, max 3 per squad)
+      // Cap 上人墙 after clears (offense and defense, max 3 per squad)
       let upper = 0;
       for (const s of squad.slots) {
         if (!s.isUpperTower) continue;

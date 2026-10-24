@@ -32,7 +32,7 @@ function ExportSquad({
             <span
               className={`export-mark${slot.isUpperTower ? " is-checked" : ""}`}
             >
-              <span aria-hidden="true">{slot.isUpperTower ? "✓" : "□"}</span> 上塔
+              <span aria-hidden="true">{slot.isUpperTower ? "✓" : "□"}</span> 上人墙
             </span>
           </div>
         ))}

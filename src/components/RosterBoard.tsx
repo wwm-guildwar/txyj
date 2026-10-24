@@ -315,13 +315,13 @@ export default function RosterBoard({
       }
     }
 
-    // At most 3 people marked 上塔 per squad (offense or defense)
+    // At most 3 people marked 上人墙 per squad (offense or defense)
     if (nextSlot.isUpperTower && !prev.isUpperTower) {
       const upperCount = squad.slots.filter(
         (s, i) => i !== slotIdx && s.isUpperTower,
       ).length;
       if (upperCount >= MAX_UPPER_TOWER_PER_SQUAD) {
-        setError(`每队最多 ${MAX_UPPER_TOWER_PER_SQUAD} 人上塔`);
+        setError(`每队最多 ${MAX_UPPER_TOWER_PER_SQUAD} 人上人墙`);
         return;
       }
     }
@@ -939,7 +939,7 @@ export default function RosterBoard({
         {readOnly
           ? "当前为ReadOnly。"
           : "可用「＋席位 / 删席」调整每队人数。"}
-        每个小队最多 {MAX_UPPER_TOWER_PER_SQUAD} 人上塔（人墙）。实际出战上限{" "}
+        每个小队最多 {MAX_UPPER_TOWER_PER_SQUAD} 人上人墙。实际出战上限{" "}
         {MAX_ROSTER_SIZE} 人。当前可排：{eligible.length} 人（含替补）
         {!isCurrentWeek && (
           <> · 使用 {formatWeekendRange(weekend)} 的约战报名</>
@@ -1074,8 +1074,8 @@ function SquadBlock({
                   className={`captain-check tower-check${slot.isUpperTower ? " on" : ""}`}
                   title={
                     upperFull
-                      ? `本队上塔已满 ${MAX_UPPER_TOWER_PER_SQUAD} 人`
-                      : "标记为上塔"
+                      ? `本队上人墙已满 ${MAX_UPPER_TOWER_PER_SQUAD} 人`
+                      : "标记为上人墙"
                   }
                 >
                   <input
@@ -1084,7 +1084,7 @@ function SquadBlock({
                     disabled={readOnly || upperFull}
                     onChange={(e) => onUpperTower(slotIdx, e.target.checked)}
                   />
-                  上塔
+                  上人墙
                 </label>
               )}
 
