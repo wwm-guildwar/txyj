@@ -59,24 +59,34 @@ select {
   position: relative;
   overflow: hidden;
   margin: 0 -1.25rem 1.5rem;
-  padding: 2.75rem 1.25rem 2.25rem;
-  color: #f5f7f6;
-  background:
-    linear-gradient(135deg, rgba(26, 36, 32, 0.92), rgba(30, 58, 76, 0.88)),
-    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  min-height: 280px;
+  padding: 3rem 1.25rem 2.4rem;
+  color: #f7f4ee;
+  background: #101816;
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  background-position: center 42%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  filter: brightness(0.58) saturate(0.82) contrast(1.05);
+  pointer-events: none;
 }
 
 .hero-mist {
   position: absolute;
-  inset: auto -10% -40% -10%;
-  height: 70%;
-  background: radial-gradient(ellipse at center, rgba(42, 143, 118, 0.35), transparent 70%);
-  animation: drift 12s ease-in-out infinite alternate;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8, 12, 10, 0.78) 0%, rgba(8, 12, 10, 0.46) 42%, rgba(8, 12, 10, 0.22) 100%),
+    linear-gradient(180deg, rgba(8, 12, 10, 0.28), transparent 28%, rgba(8, 12, 10, 0.5));
   pointer-events: none;
 }
 
 .hero-inner {
   position: relative;
+  z-index: 1;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -140,6 +150,7 @@ select {
   font-size: clamp(1.75rem, 4vw, 2.5rem);
   font-weight: 700;
   letter-spacing: 0.04em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 8px 22px rgba(0, 0, 0, 0.45);
   animation: rise 0.7s ease-out both;
 }
 
@@ -148,14 +159,16 @@ select {
   font-family: var(--font-serif), serif;
   font-size: clamp(1.1rem, 2.4vw, 1.45rem);
   font-weight: 600;
-  opacity: 0.92;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 8px 22px rgba(0, 0, 0, 0.45);
   animation: rise 0.7s ease-out 0.08s both;
 }
 
 .hero-sub {
   margin: 0.65rem 0 0;
+  max-width: 42rem;
   font-size: 0.95rem;
-  opacity: 0.75;
+  line-height: 1.45;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 6px 16px rgba(0, 0, 0, 0.5);
   animation: rise 0.7s ease-out 0.16s both;
 }
 
@@ -167,15 +180,6 @@ select {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes drift {
-  from {
-    transform: translateX(-4%) scale(1);
-  }
-  to {
-    transform: translateX(4%) scale(1.05);
   }
 }
 
@@ -1678,7 +1682,8 @@ select {
   }
 
   .hero {
-    padding: 2rem 1.25rem 1.75rem;
+    min-height: 220px;
+    padding: 2.2rem 1.25rem 1.85rem;
     overflow: visible;
   }
 

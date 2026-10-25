@@ -83,6 +83,13 @@ export default function HomePage() {
   return (
     <div className="app-shell">
       <header className="hero">
+        <div
+          className="hero-photo"
+          aria-hidden
+          style={{
+            backgroundImage: `url("${withBasePath("/head-banner.jpg")}")`,
+          }}
+        />
         <div className="hero-mist" aria-hidden />
         <AdminLogin
           adminRequired={adminRequired}
