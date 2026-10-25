@@ -1,6 +1,10 @@
 import type { WarDay } from "./types";
 
 const UK_TZ = "Europe/London";
+const EU_TZ = "Europe/Paris";
+const CN_TZ = "Asia/Shanghai";
+/** First war day at 18:30 UK. Earlier days stay 19:30 UK. */
+const WAR_TIME_CHANGE = "2026-10-25";
 
 /** Parts of "now" in UK timezone. */
 function ukParts(date: Date): {
@@ -128,7 +132,113 @@ export function formatUkDateLabel(isoDate: string, day: WarDay): string {
     day: "numeric",
   }).format(date);
   const dayNameLabel = day === "saturday" ? "周六" : "周日";
-  return `${dayNameLabel} ${label} · 19:30 UK`;
+  return `${dayNameLabel} ${label} · ${formatWarClock(isoDate)}`;
+}
+
+/** UK war time, EU one hour ahead, and the matching China time for that date. */
+export function formatWarClock(isoDate: string): string {
+  const clock = warClockParts(isoDate);
+  return `${clock.uk} UK · ${clock.eu} EU · ${clock.cn} CN${clock.cnSuffix}`;
+}
+
+/** Header line. One clock when both days match; both clocks on the change weekend. */
+export function formatWeekendWarClock(saturday: string, sunday: string): string {
+  const sat = warClockLine(saturday);
+  const sun = warClockLine(sunday);
+  if (sat === sun) return `周六 / 周日 ${sat}`;
+  return `周六 ${sat} / 周日 ${sun}`;
+}
+
+function warClockLine(isoDate: string): string {
+  const clock = warClockParts(isoDate);
+  return `${clock.uk} UK · ${clock.eu} EU`;
+}
+
+function warWallTime(isoDate: string): { hour: number; minute: number } {
+  if (isoDate < WAR_TIME_CHANGE) return { hour: 19, minute: 30 };
+  return { hour: 18, minute: 30 };
+}
+
+function warClockParts(isoDate: string): {
+  uk: string;
+  eu: string;
+  cn: string;
+  cnSuffix: string;
+} {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  const wall = warWallTime(isoDate);
+  const instant = ukWallTimeToUtc(year, month, day, wall.hour, wall.minute);
+  const uk = zoneParts(instant, UK_TZ);
+  const eu = zoneParts(instant, EU_TZ);
+  const cn = zoneParts(instant, CN_TZ);
+  const ukDay = Date.UTC(year, month - 1, day);
+  const cnDay = Date.UTC(cn.year, cn.month - 1, cn.day);
+  const dayDelta = Math.round((cnDay - ukDay) / 86_400_000);
+  const cnSuffix =
+    dayDelta === 1 ? "（次日）" : dayDelta === -1 ? "（前日）" : "";
+  return { uk: hm(uk), eu: hm(eu), cn: hm(cn), cnSuffix };
+}
+
+function hm(parts: { hour: number; minute: number }): string {
+  return `${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}`;
+}
+
+function ukWallTimeToUtc(
+  year: number,
+  month: number,
+  day: number,
+  hour: number,
+  minute: number,
+): Date {
+  const guess = Date.UTC(year, month - 1, day, hour, minute, 0);
+  const offset = zoneOffsetMs(new Date(guess), UK_TZ);
+  let utc = guess - offset;
+  const corrected = zoneOffsetMs(new Date(utc), UK_TZ);
+  if (corrected !== offset) utc = guess - corrected;
+  return new Date(utc);
+}
+
+function zoneOffsetMs(date: Date, timeZone: string): number {
+  const parts = zoneParts(date, timeZone);
+  const asUtc = Date.UTC(
+    parts.year,
+    parts.month - 1,
+    parts.day,
+    parts.hour,
+    parts.minute,
+    0,
+  );
+  return asUtc - date.getTime();
+}
+
+function zoneParts(
+  date: Date,
+  timeZone: string,
+): { year: number; month: number; day: number; hour: number; minute: number } {
+  const fmt = new Intl.DateTimeFormat("en-US", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  const parts = Object.fromEntries(
+    fmt.formatToParts(date).map((p) => [p.type, p.value]),
+  );
+  let year = Number(parts.year);
+  let month = Number(parts.month);
+  let day = Number(parts.day);
+  let hour = Number(parts.hour);
+  if (hour === 24) {
+    hour = 0;
+    const next = new Date(Date.UTC(year, month - 1, day + 1));
+    year = next.getUTCFullYear();
+    month = next.getUTCMonth() + 1;
+    day = next.getUTCDate();
+  }
+  return { year, month, day, hour, minute: Number(parts.minute) };
 }
 
 export function formatShortDate(isoDate: string): string {

@@ -6,6 +6,7 @@ import { withBasePath } from "@/lib/paths";
 import { daySignupStats } from "@/lib/registration";
 import type { Availability, Registration } from "@/lib/types";
 import {
+  formatWarClock,
   formatWeekendRange,
   getWarWeekend,
   shiftWeekend,
@@ -291,7 +292,7 @@ export default function RegistrationTable({
           <article className="day-stat sat">
             <div className="day-stat-top">
               <span className="day-stat-day">周六</span>
-              <span className="day-stat-hint">19:30 UK</span>
+              <span className="day-stat-hint">{formatWarClock(weekend.saturday)}</span>
             </div>
             <div className="day-stat-face">
               <span className="day-stat-value">{satStats.total}</span>
@@ -316,7 +317,7 @@ export default function RegistrationTable({
           <article className="day-stat sun">
             <div className="day-stat-top">
               <span className="day-stat-day">周日</span>
-              <span className="day-stat-hint">19:30 UK</span>
+              <span className="day-stat-hint">{formatWarClock(weekend.sunday)}</span>
             </div>
             <div className="day-stat-face">
               <span className="day-stat-value">{sunStats.total}</span>

@@ -1,6 +1,6 @@
 # Where Winds Meet — Guild War
 
-Interactive signup sheet and battle roster for weekend guild wars (Saturday & Sunday 19:30 UK).
+Interactive signup sheet and battle roster for weekend guild wars (19:30 UK through 24 Oct 2026, 18:30 UK from 25 Oct 2026, EU one hour ahead, and the matching China time).
 
 ## Prerequisites
 

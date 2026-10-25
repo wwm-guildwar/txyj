@@ -8,6 +8,7 @@ import OccupationsEditor from "@/components/OccupationsEditor";
 import RegistrationTable from "@/components/RegistrationTable";
 import RosterBoard from "@/components/RosterBoard";
 import { withBasePath } from "@/lib/paths";
+import { formatWeekendWarClock, getWarWeekend } from "@/lib/week";
 import type { Registration } from "@/lib/types";
 
 type Tab = "register" | "roster" | "glossary";
@@ -92,7 +93,7 @@ export default function HomePage() {
           <p className="brand">WWM</p>
           <h1 className="hero-title">天下一家百业战 · 指挥台</h1>
           <p className="hero-sub">
-            报名 · 排阵 · 周六 / 周日 19:30 UK
+            报名 · 排阵 · {formatWeekendWarClock(getWarWeekend().saturday, getWarWeekend().sunday)}
           </p>
         </div>
       </header>
