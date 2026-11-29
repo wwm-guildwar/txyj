@@ -178,7 +178,7 @@ export default function HomePage() {
 
       <footer className="footer">
         <span>
-          约战改动会同步到出战名单 · 周日 22:00 UK 自动换周归档
+          约战改动会同步到出战名单 · 周一 05:00 CN 自动换周归档
         </span>
       </footer>
     </div>

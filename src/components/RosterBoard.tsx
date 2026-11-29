@@ -116,7 +116,7 @@ export default function RosterBoard({
   const [weekRegistrations, setWeekRegistrations] =
     useState<Registration[]>(registrations);
 
-  // On opening 出战名单: this week + Sat, or Sun during Sat 22:00–Sun 22:00 UK
+  // On opening 出战名单: this week + Sat, or Sun during Sun 05:00–Mon 05:00 CN
   useEffect(() => {
     if (!active) return;
     const next = getWarWeekend();
@@ -125,7 +125,7 @@ export default function RosterBoard({
     setDay(getDefaultRosterDay());
   }, [active]);
 
-  // Keep "本周" aligned with UK Sunday 22:00 rollover
+  // Keep "本周" aligned with the Monday 05:00 CN rollover
   useEffect(() => {
     const tick = () => {
       const next = getWarWeekend();

@@ -66,7 +66,7 @@ export default function RegistrationArchive({
       {open && (
         <div className="archive-body">
           <p className="hint">
-            每周日 22:00 UK 自动归档本周报名并开启新周。往期可随时打开查阅或继续编辑。
+            每周一 05:00 CN 自动归档本周报名并开启新周。往期可随时打开查阅或继续编辑。
           </p>
           {loading ? (
             <p className="muted">加载存档…</p>

@@ -46,7 +46,7 @@ Editing a signup still renames / clears that person’s roster seats (done by th
 
 ## Weekly rollover
 
-At **Sunday 22:00 UK**, both tabs roll to the next war weekend:
+At **Monday 05:00 China time** (Sunday 21:00 UK in winter, 22:00 in summer), both tabs roll to the next war weekend:
 
 - 约战报名 is archived and starts empty for the new week
 - 出战名单 “本周” jumps to the next Sat/Sun (past rosters stay under 历史存档)

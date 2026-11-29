@@ -6,47 +6,6 @@ const CN_TZ = "Asia/Shanghai";
 /** First war day at 18:30 UK. Earlier days stay 19:30 UK. */
 const WAR_TIME_CHANGE = "2026-10-25";
 
-/** Parts of "now" in UK timezone. */
-function ukParts(date: Date): {
-  year: number;
-  month: number;
-  day: number;
-  weekday: number;
-  hour: number;
-  minute: number;
-} {
-  const fmt = new Intl.DateTimeFormat("en-US", {
-    timeZone: UK_TZ,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    weekday: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  });
-  const parts = Object.fromEntries(
-    fmt.formatToParts(date).map((p) => [p.type, p.value]),
-  );
-  const weekdayMap: Record<string, number> = {
-    Sun: 0,
-    Mon: 1,
-    Tue: 2,
-    Wed: 3,
-    Thu: 4,
-    Fri: 5,
-    Sat: 6,
-  };
-  return {
-    year: Number(parts.year),
-    month: Number(parts.month),
-    day: Number(parts.day),
-    weekday: weekdayMap[parts.weekday ?? "Mon"] ?? 1,
-    hour: Number(parts.hour),
-    minute: Number(parts.minute),
-  };
-}
-
 function pad(n: number): string {
   return String(n).padStart(2, "0");
 }
@@ -78,21 +37,32 @@ export function shiftIsoDate(iso: string, deltaDays: number): string {
 
 export type Weekend = { saturday: string; sunday: string };
 
+/** China has no DST, so the cutoff is a fixed instant every week. */
+const ROLLOVER_HOUR_CN = 5;
+
 /**
- * Active guild-war weekend in UK time.
- * Rolls to next weekend at Sunday 22:00 UK (after that night's war).
+ * China calendar day where each day starts at 05:00 CN instead of midnight,
+ * so Monday 05:00 CN begins a new week.
+ */
+function cnShiftedDay(now: Date): {
+  year: number;
+  month: number;
+  day: number;
+  weekday: number;
+} {
+  const shifted = new Date(now.getTime() - ROLLOVER_HOUR_CN * 3_600_000);
+  const { year, month, day } = zoneParts(shifted, CN_TZ);
+  const weekday = new Date(Date.UTC(year, month - 1, day, 12)).getUTCDay();
+  return { year, month, day, weekday };
+}
+
+/**
+ * Active guild-war weekend.
+ * Rolls to next weekend at Monday 05:00 CN (after Sunday night's war).
  */
 export function getWarWeekend(now = new Date()): Weekend {
-  const { year, month, day, weekday, hour } = ukParts(now);
-  let deltaToSat: number;
-  if (weekday === 0) {
-    // Sunday: stay on this weekend until 22:00, then next Saturday
-    deltaToSat = hour >= 22 ? 6 : -1;
-  } else if (weekday === 6) {
-    deltaToSat = 0;
-  } else {
-    deltaToSat = 6 - weekday;
-  }
+  const { year, month, day, weekday } = cnShiftedDay(now);
+  const deltaToSat = weekday === 0 ? -1 : 6 - weekday;
   const saturday = addDays(year, month, day, deltaToSat);
   return weekendFromSaturday(saturday);
 }
@@ -103,15 +73,12 @@ export function getActiveWeekKey(now = new Date()): string {
 }
 
 /**
- * Default 出战名单 day in UK time.
- * Sat 22:00 → Sun 22:00: Sunday sheet; otherwise Saturday.
- * (Sun 22:00+ already rolls `getWarWeekend` to next week.)
+ * Default 出战名单 day.
+ * Sun 05:00 CN → Mon 05:00 CN: Sunday sheet; otherwise Saturday.
+ * (Mon 05:00 CN already rolls `getWarWeekend` to next week.)
  */
 export function getDefaultRosterDay(now = new Date()): WarDay {
-  const { weekday, hour } = ukParts(now);
-  if (weekday === 6 && hour >= 22) return "sunday";
-  if (weekday === 0 && hour < 22) return "sunday";
-  return "saturday";
+  return cnShiftedDay(now).weekday === 0 ? "sunday" : "saturday";
 }
 
 export function weekendFromSaturday(saturday: string): Weekend {

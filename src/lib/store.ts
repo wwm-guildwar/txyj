@@ -92,7 +92,7 @@ export function pruneToRetentionWeeks(
 }
 
 /**
- * If the active UK week (Sun 22:00 cutoff) moved on, archive the old signup
+ * If the active week (Mon 05:00 CN cutoff) moved on, archive the old signup
  * sheet and start a fresh empty week, then prune beyond retention.
  */
 export function applyWeekRollover(
