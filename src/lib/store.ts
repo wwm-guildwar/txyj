@@ -1,55 +1,34 @@
-import { promises as fs } from "fs";
-import path from "path";
-import { getAppCollection, isMongoConfigured } from "./mongo";
+import {
+  DOCS_TABLE,
+  ROSTERS_TABLE,
+  getSupabase,
+  type DocId,
+} from "./supabase";
 import type {
   AppData,
+  DayRoster,
   OccupationsConfig,
   RegistrationWeekArchive,
 } from "./types";
-import {
-  getActiveWeekKey,
-  shiftIsoDate,
-  warDayFromIso,
-  weekendFromSaturday,
-} from "./week";
-
-const DATA_DIR = path.join(process.cwd(), "data");
-const DATA_FILE = path.join(DATA_DIR, "store.json");
-const OCCUPATIONS_FILE = path.join(process.cwd(), "config", "occupations.json");
-
-const emptyData = (): AppData => ({
-  weekKey: getActiveWeekKey(),
-  registrations: [],
-  registrationArchives: {},
-  rosters: {},
-});
+import { getActiveWeekKey, weekendFromSaturday } from "./week";
 
 /**
- * Single queue for all store read-modify-write ops so concurrent
- * 添加报名 / roster edits append against the latest document instead of
- * last-write-wins overwriting each other.
+ * Keep the newest N war weekends (current + archives).
+ * Must match `keep_weeks` in wwm_guild_prune_rosters (supabase/schema.sql).
  */
-let storeChain: Promise<unknown> = Promise.resolve();
+export const DATA_RETENTION_WEEKS = 6;
 
-function enqueueStore<T>(fn: () => Promise<T>): Promise<T> {
-  const run = storeChain.then(fn, fn);
-  storeChain = run.then(
-    () => undefined,
-    () => undefined,
-  );
-  return run;
+/** Optimistic-concurrency retries before giving up on a contended write. */
+const MAX_WRITE_ATTEMPTS = 5;
+
+/** Signup sheet + archives (the publicly writable `store` doc). */
+export type SignupData = Omit<AppData, "rosters">;
+
+function fail(message: string, cause?: { message?: string } | null): never {
+  throw new Error(cause?.message ? `${message}: ${cause.message}` : message);
 }
 
-async function ensureDataFile(): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  try {
-    await fs.access(DATA_FILE);
-  } catch {
-    await fs.writeFile(DATA_FILE, JSON.stringify(emptyData(), null, 2), "utf8");
-  }
-}
-
-function normalizeAppData(parsed: Partial<AppData>): AppData {
+function normalizeSignupData(parsed: Partial<SignupData>): SignupData {
   const archives =
     parsed.registrationArchives &&
     typeof parsed.registrationArchives === "object"
@@ -64,14 +43,10 @@ function normalizeAppData(parsed: Partial<AppData>): AppData {
       ? parsed.registrations
       : [],
     registrationArchives: archives,
-    rosters:
-      parsed.rosters && typeof parsed.rosters === "object"
-        ? parsed.rosters
-        : {},
   };
 }
 
-function needsAppDataMigrate(parsed: Partial<AppData>): boolean {
+function needsSignupMigrate(parsed: Partial<SignupData>): boolean {
   return (
     typeof parsed.weekKey !== "string" ||
     !parsed.weekKey ||
@@ -80,29 +55,14 @@ function needsAppDataMigrate(parsed: Partial<AppData>): boolean {
   );
 }
 
-/** How many war weekends to keep (current + archives). Default 2. */
-export function getRetentionWeeks(): number {
-  const raw = process.env.DATA_RETENTION_WEEKS?.trim();
-  const n = raw ? Number(raw) : 2;
-  if (!Number.isFinite(n) || n < 1) return 2;
-  return Math.floor(n);
-}
-
-/** Saturday ISO for the war week that owns this roster date. */
-function weekKeyForRosterDate(isoDate: string): string {
-  const day = warDayFromIso(isoDate);
-  if (day === "sunday") return shiftIsoDate(isoDate, -1);
-  return isoDate;
-}
-
 /**
- * Keep only the newest `retentionWeeks` weekends (current week + recent
- * archives). Drops older registrationArchives and matching rosters.
+ * Keep only the newest `retentionWeeks` weekends of signup archives.
+ * Old rosters are dropped server-side by wwm_guild_prune_rosters.
  */
 export function pruneToRetentionWeeks(
-  data: AppData,
-  retentionWeeks = getRetentionWeeks(),
-): { data: AppData; prunedWeekKeys: string[] } {
+  data: SignupData,
+  retentionWeeks = DATA_RETENTION_WEEKS,
+): { data: SignupData; prunedWeekKeys: string[] } {
   const keepCount = Math.max(1, retentionWeeks);
   const archiveKeys = Object.keys(data.registrationArchives).sort((a, b) =>
     b.localeCompare(a),
@@ -122,27 +82,11 @@ export function pruneToRetentionWeeks(
     }
   }
 
-  const rosters = { ...data.rosters };
-  for (const date of Object.keys(rosters)) {
-    const weekKey = weekKeyForRosterDate(date);
-    if (!keep.has(weekKey)) {
-      delete rosters[date];
-      if (!prunedWeekKeys.includes(weekKey)) {
-        prunedWeekKeys.push(weekKey);
-      }
-    }
-  }
-
   if (prunedWeekKeys.length === 0) {
     return { data, prunedWeekKeys };
   }
-
   return {
-    data: {
-      ...data,
-      registrationArchives: archives,
-      rosters,
-    },
+    data: { ...data, registrationArchives: archives },
     prunedWeekKeys,
   };
 }
@@ -152,9 +96,9 @@ export function pruneToRetentionWeeks(
  * sheet and start a fresh empty week, then prune beyond retention.
  */
 export function applyWeekRollover(
-  data: AppData,
+  data: SignupData,
   now = new Date(),
-): { data: AppData; rolled: boolean; prunedWeekKeys: string[] } {
+): { data: SignupData; rolled: boolean; prunedWeekKeys: string[] } {
   const activeKey = getActiveWeekKey(now);
   let next = data;
   let rolled = false;
@@ -193,195 +137,144 @@ export function applyWeekRollover(
   return { data: pruned, rolled, prunedWeekKeys };
 }
 
-async function readFileStoreRaw(): Promise<Partial<AppData>> {
-  await ensureDataFile();
-  const raw = await fs.readFile(DATA_FILE, "utf8");
-  try {
-    return JSON.parse(raw) as Partial<AppData>;
-  } catch (err) {
-    throw new Error(
-      `Failed to parse data/store.json (${err instanceof Error ? err.message : "invalid JSON"}). ` +
-        "Refusing to overwrite with empty data.",
-    );
-  }
+// ---------------------------------------------------------------------------
+// Docs table (store / occupations / glossary)
+// ---------------------------------------------------------------------------
+
+type DocRow<T> = { data: T; version: number };
+
+export async function readDoc<T>(id: DocId): Promise<DocRow<T> | null> {
+  const { data, error } = await getSupabase()
+    .from(DOCS_TABLE)
+    .select("data, version")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) fail("读取数据失败", error);
+  return (data as DocRow<T> | null) ?? null;
 }
 
-async function readRawUnlocked(): Promise<{
-  parsed: Partial<AppData>;
-  needsMigrate: boolean;
-}> {
-  if (isMongoConfigured()) {
-    const col = await getAppCollection();
-    const doc = await col.findOne({ _id: "store" as const });
-    if (!doc) {
-      // First boot with Atlas: seed from repo file so deploy isn't empty.
-      let seed: Partial<AppData> = emptyData();
-      try {
-        seed = await readFileStoreRaw();
-      } catch {
-        /* keep empty */
-      }
-      const normalized = normalizeAppData(seed);
-      await col.replaceOne(
-        { _id: "store" },
-        {
-          _id: "store",
-          ...normalized,
-          updatedAt: new Date().toISOString(),
-        },
-        { upsert: true },
-      );
-      return {
-        parsed: normalized,
-        needsMigrate: needsAppDataMigrate(normalized),
-      };
-    }
-    const { _id: _ignored, updatedAt: _u, ...rest } = doc;
-    return {
-      parsed: rest as Partial<AppData>,
-      needsMigrate: needsAppDataMigrate(rest as Partial<AppData>),
-    };
-  }
-
-  const parsed = await readFileStoreRaw();
-  return { parsed, needsMigrate: needsAppDataMigrate(parsed) };
+/** Overwrite a doc (admin-only docs; RLS rejects anyone else). */
+export async function writeDoc<T>(id: DocId, value: T): Promise<void> {
+  const supabase = getSupabase();
+  const current = await readDoc<T>(id);
+  const { data, error } = await supabase
+    .from(DOCS_TABLE)
+    .upsert({
+      id,
+      data: value,
+      version: (current?.version ?? 0) + 1,
+      updated_at: new Date().toISOString(),
+    })
+    .select("id");
+  if (error) fail("保存失败", error);
+  if (!data?.length) fail("保存失败（需要管理员登录）");
 }
 
-export async function readData(): Promise<AppData> {
-  const { parsed } = await readRawUnlocked();
-  return normalizeAppData(parsed);
+/** Write only if nobody else wrote since we read `version`. */
+async function casWriteDoc<T>(
+  id: DocId,
+  value: T,
+  version: number | null,
+): Promise<boolean> {
+  const supabase = getSupabase();
+  const now = new Date().toISOString();
+  if (version === null) {
+    const { error } = await supabase
+      .from(DOCS_TABLE)
+      .insert({ id, data: value, version: 1, updated_at: now });
+    if (!error) return true;
+    if (error.code === "23505") return false;
+    fail("保存失败", error);
+  }
+  const { data, error } = await supabase
+    .from(DOCS_TABLE)
+    .update({ data: value, version: version + 1, updated_at: now })
+    .eq("id", id)
+    .eq("version", version)
+    .select("id");
+  if (error) fail("保存失败", error);
+  return Boolean(data?.length);
 }
 
-async function writeDataUnlocked(
-  data: AppData,
-  options: WriteDataOptions = {},
-): Promise<void> {
-  const nextRegs = data.registrations ?? [];
-  if (
-    !options.allowEmptyRegistrations &&
-    nextRegs.length === 0 &&
-    (await hasExistingActiveRegistrations())
-  ) {
-    throw new Error(
-      "Refusing to write empty registrations over existing signup data",
-    );
-  }
-
-  const payload: AppData = {
-    weekKey: data.weekKey || getActiveWeekKey(),
-    registrations: nextRegs,
-    registrationArchives: data.registrationArchives ?? {},
-    rosters: data.rosters ?? {},
-  };
-
-  if (isMongoConfigured()) {
-    const col = await getAppCollection();
-    await col.replaceOne(
-      { _id: "store" },
-      {
-        _id: "store",
-        ...payload,
-        updatedAt: new Date().toISOString(),
-      },
-      { upsert: true },
-    );
-    return;
-  }
-
-  await ensureDataFile();
-  const body = JSON.stringify(payload, null, 2) + "\n";
-  const tmp = path.join(
-    DATA_DIR,
-    `store.${process.pid}.${Date.now()}.${crypto.randomUUID()}.tmp.json`,
-  );
-  await fs.writeFile(tmp, body, "utf8");
-  await fs.rename(tmp, DATA_FILE);
-}
+// ---------------------------------------------------------------------------
+// Signup store (with weekly rollover)
+// ---------------------------------------------------------------------------
 
 export type WriteDataOptions = {
   /** Allow clearing the current signup list (rollover / last delete). */
   allowEmptyRegistrations?: boolean;
 };
 
-/** @deprecated Prefer updateData for mutations — kept for rare direct writes. */
-export async function writeData(
-  data: AppData,
-  options: WriteDataOptions = {},
-): Promise<void> {
-  return enqueueStore(() => writeDataUnlocked(data, options));
-}
-
-async function loadWithRolloverUnlocked(
-  now = new Date(),
-): Promise<{ data: AppData; rolled: boolean }> {
-  const { parsed, needsMigrate } = await readRawUnlocked();
-  const current = normalizeAppData(parsed);
-  const { data, rolled, prunedWeekKeys } = applyWeekRollover(current, now);
-  if (rolled || needsMigrate || prunedWeekKeys.length > 0) {
-    await writeDataUnlocked(data, { allowEmptyRegistrations: true });
-  }
-  return { data, rolled };
-}
-
-/** Read store (and persist rollover/migrate) under the store lock. */
-export async function readDataWithRollover(
-  now = new Date(),
-): Promise<{ data: AppData; rolled: boolean }> {
-  return enqueueStore(() => loadWithRolloverUnlocked(now));
-}
-
 export type UpdateDataOptions = WriteDataOptions & {
   now?: Date;
   /** If provided, write only when this returns true (default: always write). */
-  shouldWrite?: (data: AppData, result: unknown) => boolean;
+  shouldWrite?: (data: SignupData, result: unknown) => boolean;
 };
 
-/**
- * Serialize read → mutate → write against the latest store.
- * Use this for every signup/roster mutation so concurrent adds both survive.
- */
-export async function updateData<T>(
-  mutator: (data: AppData) => T | Promise<T>,
-  options: UpdateDataOptions = {},
-): Promise<{ data: AppData; result: T; rolled: boolean }> {
-  return enqueueStore(async () => {
-    const { data, rolled } = await loadWithRolloverUnlocked(options.now);
-    const result = await mutator(data);
-    const doWrite = options.shouldWrite?.(data, result) ?? true;
-    if (doWrite) {
-      await writeDataUnlocked(data, {
-        allowEmptyRegistrations:
-          options.allowEmptyRegistrations ?? data.registrations.length === 0,
-      });
-    }
-    return { data, result, rolled };
-  });
+async function pruneOldRosters(): Promise<void> {
+  try {
+    await getSupabase().rpc("wwm_guild_prune_rosters");
+  } catch {
+    /* retention is best-effort; next load retries */
+  }
 }
 
-async function hasExistingActiveRegistrations(): Promise<boolean> {
-  try {
-    if (isMongoConfigured()) {
-      const col = await getAppCollection();
-      const doc = await col.findOne(
-        { _id: "store" },
-        { projection: { registrations: 1 } },
-      );
-      const regs = doc?.registrations;
-      return Array.isArray(regs) && regs.length > 0;
-    }
-    const raw = await fs.readFile(DATA_FILE, "utf8");
-    const parsed = JSON.parse(raw) as Partial<AppData>;
-    return (
-      Array.isArray(parsed.registrations) && parsed.registrations.length > 0
+/**
+ * Read → rollover → mutate → compare-and-swap write of the signup store.
+ * Retries on concurrent writes so simultaneous 添加报名 both survive.
+ */
+export async function updateData<T>(
+  mutator: (data: SignupData) => T | Promise<T>,
+  options: UpdateDataOptions = {},
+): Promise<{ data: SignupData; result: T; rolled: boolean }> {
+  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
+    const row = await readDoc<Partial<SignupData>>("store");
+    const parsed = row?.data ?? {};
+    const hadRegistrations =
+      Array.isArray(parsed.registrations) && parsed.registrations.length > 0;
+    const current = normalizeSignupData(parsed);
+    const { data, rolled, prunedWeekKeys } = applyWeekRollover(
+      current,
+      options.now,
     );
-  } catch {
-    return false;
+    const housekeeping =
+      !row || rolled || needsSignupMigrate(parsed) || prunedWeekKeys.length > 0;
+
+    const result = await mutator(data);
+    const doWrite = options.shouldWrite?.(data, result) ?? true;
+
+    if (doWrite || housekeeping) {
+      const allowEmpty =
+        housekeeping ||
+        (options.allowEmptyRegistrations ?? data.registrations.length === 0);
+      if (!allowEmpty && data.registrations.length === 0 && hadRegistrations) {
+        throw new Error(
+          "Refusing to write empty registrations over existing signup data",
+        );
+      }
+      const ok = await casWriteDoc("store", data, row?.version ?? null);
+      if (!ok) continue;
+      if (rolled || prunedWeekKeys.length > 0) await pruneOldRosters();
+    }
+    return { data, result, rolled };
   }
+  throw new Error("保存冲突，请稍后重试");
+}
+
+/** Read store (and persist rollover/migrate). */
+export async function readDataWithRollover(
+  now = new Date(),
+): Promise<{ data: SignupData; rolled: boolean }> {
+  const { data, rolled } = await updateData(() => null, {
+    now,
+    shouldWrite: () => false,
+  });
+  return { data, rolled };
 }
 
 /** Resolve signup rows for a given Saturday week key. */
 export function getRegistrationsForWeek(
-  data: AppData,
+  data: SignupData,
   weekSaturday: string,
 ): {
   saturday: string;
@@ -420,7 +313,7 @@ export function getRegistrationsForWeek(
 }
 
 export function setRegistrationsForWeek(
-  data: AppData,
+  data: SignupData,
   weekSaturday: string,
   registrations: AppData["registrations"],
 ): void {
@@ -438,61 +331,140 @@ export function setRegistrationsForWeek(
   };
 }
 
-async function readOccupationsFromFile(): Promise<OccupationsConfig> {
-  const raw = await fs.readFile(OCCUPATIONS_FILE, "utf8");
-  return JSON.parse(raw) as OccupationsConfig;
+/** Replace the whole signup store (backup import). Admin only via callers. */
+export async function replaceSignupData(next: SignupData): Promise<void> {
+  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
+    const row = await readDoc<SignupData>("store");
+    if (await casWriteDoc("store", next, row?.version ?? null)) return;
+  }
+  throw new Error("保存冲突，请稍后重试");
 }
 
-export async function readOccupations(): Promise<OccupationsConfig> {
-  if (isMongoConfigured()) {
-    const col = await getAppCollection();
-    const doc = await col.findOne({ _id: "occupations" });
-    if (!doc) {
-      const seed = await readOccupationsFromFile();
-      await col.replaceOne(
-        { _id: "occupations" },
-        {
-          _id: "occupations",
-          occupations: seed.occupations,
-          updatedAt: new Date().toISOString(),
-        },
-        { upsert: true },
-      );
-      return seed;
-    }
-    const occupations = Array.isArray(doc.occupations)
-      ? (doc.occupations as string[])
-      : [];
-    return { occupations };
+/**
+ * Propagate a signup edit into that weekend's roster seats. Runs as a
+ * database function so non-admins can trigger it without roster write access.
+ */
+export async function syncRosterSlots(
+  weekSaturday: string,
+  previous: { name: string },
+  next: { name: string; occupation: string } | null,
+): Promise<void> {
+  if (!previous.name.trim()) return;
+  if (
+    next &&
+    next.name.trim() === previous.name.trim() &&
+    !next.occupation.trim()
+  ) {
+    return;
   }
-  return readOccupationsFromFile();
+  const { error } = await getSupabase().rpc("wwm_guild_sync_roster_slots", {
+    week_saturday: weekSaturday,
+    old_name: previous.name,
+    new_name: next?.name ?? null,
+    new_occupation: next?.occupation ?? null,
+  });
+  if (error) fail("同步出战名单失败", error);
+}
+
+// ---------------------------------------------------------------------------
+// Rosters
+// ---------------------------------------------------------------------------
+
+type RosterRow = { date: string; data: DayRoster; version: number };
+
+export async function readRosters(): Promise<Record<string, DayRoster>> {
+  const { data, error } = await getSupabase()
+    .from(ROSTERS_TABLE)
+    .select("date, data");
+  if (error) fail("读取出战名单失败", error);
+  const out: Record<string, DayRoster> = {};
+  for (const row of (data ?? []) as Pick<RosterRow, "date" | "data">[]) {
+    out[row.date] = row.data;
+  }
+  return out;
+}
+
+async function readRosterRow(date: string): Promise<RosterRow | null> {
+  const { data, error } = await getSupabase()
+    .from(ROSTERS_TABLE)
+    .select("date, data, version")
+    .eq("date", date)
+    .maybeSingle();
+  if (error) fail("读取出战名单失败", error);
+  return (data as RosterRow | null) ?? null;
+}
+
+export async function readRoster(date: string): Promise<DayRoster | null> {
+  return (await readRosterRow(date))?.data ?? null;
+}
+
+/** Read → mutate → compare-and-swap one day's roster (admin only). */
+export async function updateRoster<T extends { roster: DayRoster }>(
+  date: string,
+  mutator: (existing: DayRoster | null) => T,
+): Promise<T> {
+  const supabase = getSupabase();
+  for (let attempt = 0; attempt < MAX_WRITE_ATTEMPTS; attempt++) {
+    const row = await readRosterRow(date);
+    const result = mutator(row ? structuredClone(row.data) : null);
+    const now = new Date().toISOString();
+
+    if (!row) {
+      const { error } = await supabase
+        .from(ROSTERS_TABLE)
+        .insert({ date, data: result.roster, version: 1, updated_at: now });
+      if (!error) return result;
+      if (error.code === "23505") continue;
+      fail("保存失败", error);
+    }
+
+    const { data, error } = await supabase
+      .from(ROSTERS_TABLE)
+      .update({ data: result.roster, version: row.version + 1, updated_at: now })
+      .eq("date", date)
+      .eq("version", row.version)
+      .select("date");
+    if (error) fail("保存失败", error);
+    if (data?.length) return result;
+  }
+  throw new Error("保存冲突，请稍后重试");
+}
+
+/** Replace every roster (backup import). Admin only via callers. */
+export async function replaceAllRosters(
+  rosters: Record<string, DayRoster>,
+): Promise<void> {
+  const supabase = getSupabase();
+  const { error: delError } = await supabase
+    .from(ROSTERS_TABLE)
+    .delete()
+    .neq("date", "");
+  if (delError) fail("清空出战名单失败", delError);
+  const rows = Object.entries(rosters).map(([date, data]) => ({
+    date,
+    data,
+    version: 1,
+    updated_at: new Date().toISOString(),
+  }));
+  if (rows.length === 0) return;
+  const { error } = await supabase.from(ROSTERS_TABLE).insert(rows);
+  if (error) fail("写入出战名单失败", error);
+}
+
+// ---------------------------------------------------------------------------
+// Occupations
+// ---------------------------------------------------------------------------
+
+export async function readOccupations(): Promise<OccupationsConfig> {
+  const row = await readDoc<Partial<OccupationsConfig>>("occupations");
+  const occupations = row?.data?.occupations;
+  return {
+    occupations: Array.isArray(occupations) ? occupations : [],
+  };
 }
 
 export async function writeOccupations(
   config: OccupationsConfig,
 ): Promise<void> {
-  const occupations = config.occupations ?? [];
-  if (isMongoConfigured()) {
-    const col = await getAppCollection();
-    await col.replaceOne(
-      { _id: "occupations" },
-      {
-        _id: "occupations",
-        occupations,
-        updatedAt: new Date().toISOString(),
-      },
-      { upsert: true },
-    );
-    return;
-  }
-
-  const tmp = `${OCCUPATIONS_FILE}.${process.pid}.tmp`;
-  const payload = JSON.stringify({ occupations }, null, 2) + "\n";
-  await fs.writeFile(tmp, payload, "utf8");
-  await fs.rename(tmp, OCCUPATIONS_FILE);
-}
-
-/** True when signup/roster/occupations persist to MongoDB Atlas. */
-export function isPersistentCloudStore(): boolean {
-  return isMongoConfigured();
+  await writeDoc("occupations", { occupations: config.occupations ?? [] });
 }

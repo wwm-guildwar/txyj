@@ -1,9 +1,13 @@
-import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/admin-guard";
+import { json } from "@/lib/api/http";
 import {
-  readData,
+  readDoc,
   readOccupations,
-  updateData,
+  readRosters,
+  replaceAllRosters,
+  replaceSignupData,
   writeOccupations,
+  type SignupData,
 } from "@/lib/store";
 import type { AppData, OccupationsConfig } from "@/lib/types";
 
@@ -38,10 +42,18 @@ function isOccupations(value: unknown): value is OccupationsConfig {
 
 /** Download a full backup of signup/roster store + occupations config. */
 export async function GET() {
-  const [store, occupations] = await Promise.all([
-    readData(),
+  const [signupRow, rosters, occupations] = await Promise.all([
+    readDoc<Partial<SignupData>>("store"),
+    readRosters(),
     readOccupations(),
   ]);
+  const signup = signupRow?.data ?? {};
+  const store: AppData = {
+    weekKey: signup.weekKey ?? "",
+    registrations: signup.registrations ?? [],
+    registrationArchives: signup.registrationArchives ?? {},
+    rosters,
+  };
   const payload: BackupPayload = {
     version: 1,
     exportedAt: new Date().toISOString(),
@@ -50,7 +62,7 @@ export async function GET() {
   };
   const body = JSON.stringify(payload, null, 2) + "\n";
   const stamp = new Date().toISOString().slice(0, 10);
-  return new NextResponse(body, {
+  return new Response(body, {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       "Content-Disposition": `attachment; filename="wwm-guild-backup-${stamp}.json"`,
@@ -64,15 +76,18 @@ export async function GET() {
  * Body may be the full BackupPayload or a raw AppData / store.json object.
  */
 export async function POST(request: Request) {
+  const denied = await requireAdmin();
+  if (denied) return denied;
+
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "无效 JSON" }, { status: 400 });
+    return json({ error: "无效 JSON" }, { status: 400 });
   }
 
   if (!body || typeof body !== "object") {
-    return NextResponse.json({ error: "无效备份内容" }, { status: 400 });
+    return json({ error: "无效备份内容" }, { status: 400 });
   }
 
   const raw = body as Record<string, unknown>;
@@ -83,7 +98,7 @@ export async function POST(request: Request) {
     store = raw.store;
     if (raw.occupations !== undefined) {
       if (!isOccupations(raw.occupations)) {
-        return NextResponse.json({ error: "occupations 格式无效" }, { status: 400 });
+        return json({ error: "occupations 格式无效" }, { status: 400 });
       }
       occupations = raw.occupations;
     }
@@ -91,7 +106,7 @@ export async function POST(request: Request) {
     // Raw data/store.json paste
     store = body;
   } else {
-    return NextResponse.json(
+    return json(
       {
         error:
           "无法识别备份格式。请使用本站「导出备份」下载的 JSON，或粘贴完整的 store.json。",
@@ -100,25 +115,21 @@ export async function POST(request: Request) {
     );
   }
 
-  const { data } = await updateData(
-    (current) => {
-      current.weekKey = store.weekKey;
-      current.registrations = store.registrations;
-      current.registrationArchives = store.registrationArchives;
-      current.rosters = store.rosters;
-      return null;
-    },
-    { allowEmptyRegistrations: true },
-  );
+  await replaceSignupData({
+    weekKey: store.weekKey,
+    registrations: store.registrations,
+    registrationArchives: store.registrationArchives,
+  });
+  await replaceAllRosters(store.rosters);
 
   if (occupations) {
     await writeOccupations(occupations);
   }
 
   const occ = occupations ?? (await readOccupations());
-  return NextResponse.json({
+  return json({
     ok: true,
-    store: data,
+    store,
     occupations: occ.occupations,
   });
 }

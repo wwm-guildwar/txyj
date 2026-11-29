@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
 
-/** Empty for Render / localhost root. Set BASE_PATH=/guild only if hosting under a subpath. */
+/** Empty for localhost root. GitHub Pages project sites set BASE_PATH=/<repo>. */
 const basePath = process.env.BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
+  output: "export",
   ...(basePath ? { basePath } : {}),
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,

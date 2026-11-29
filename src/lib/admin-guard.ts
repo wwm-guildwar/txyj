@@ -1,9 +1,8 @@
-import { NextResponse } from "next/server";
-import { isAdminAuthEnabled, isAdminSession } from "@/lib/auth";
+import { json } from "@/lib/api/http";
+import { isAdminSession } from "@/lib/auth";
 
-/** Returns a 401 response when admin auth is required but the session is missing. */
-export async function requireAdmin(): Promise<NextResponse | null> {
-  if (!isAdminAuthEnabled()) return null;
+/** Returns a 401 response when the visitor is not a logged-in admin. */
+export async function requireAdmin(): Promise<Response | null> {
   if (await isAdminSession()) return null;
-  return NextResponse.json({ error: "需要管理员登录" }, { status: 401 });
+  return json({ error: "需要管理员登录" }, { status: 401 });
 }

@@ -1,11 +1,11 @@
-import { NextResponse } from "next/server";
+import { json } from "@/lib/api/http";
 import { normalizeRegistration } from "@/lib/registration";
 import {
   getRegistrationsForWeek,
   setRegistrationsForWeek,
+  syncRosterSlots,
   updateData,
 } from "@/lib/store";
-import { syncRostersWithRegistration } from "@/lib/sync";
 import type { Availability, Registration } from "@/lib/types";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -73,21 +73,26 @@ export async function PUT(request: Request, ctx: Ctx) {
       const next = [...sheet.registrations];
       next[index] = updated;
       setRegistrationsForWeek(data, week, next);
-      syncRostersWithRegistration(data, current, updated, week);
       return {
         registration: updated,
+        previous: current,
         week,
         isCurrent: week === data.weekKey,
       };
     });
 
-    return NextResponse.json(result);
+    await syncRosterSlots(result.week, result.previous, result.registration);
+    return json({
+      registration: result.registration,
+      week: result.week,
+      isCurrent: result.isCurrent,
+    });
   } catch (e) {
     const status =
       e instanceof Error && "status" in e
         ? Number((e as { status: number }).status)
         : 500;
-    return NextResponse.json(
+    return json(
       { error: e instanceof Error ? e.message : "update failed" },
       { status: status >= 400 && status < 600 ? status : 500 },
     );
@@ -109,17 +114,17 @@ export async function DELETE(request: Request, ctx: Ctx) {
       const removed = normalizeRegistration(sheet.registrations[index]);
       const next = sheet.registrations.filter((r) => r.id !== id);
       setRegistrationsForWeek(data, week, next);
-      syncRostersWithRegistration(data, removed, null, week);
-      return { ok: true as const, week };
+      return { ok: true as const, week, removed };
     });
 
-    return NextResponse.json(result);
+    await syncRosterSlots(result.week, result.removed, null);
+    return json({ ok: result.ok, week: result.week });
   } catch (e) {
     const status =
       e instanceof Error && "status" in e
         ? Number((e as { status: number }).status)
         : 500;
-    return NextResponse.json(
+    return json(
       { error: e instanceof Error ? e.message : "delete failed" },
       { status: status >= 400 && status < 600 ? status : 500 },
     );

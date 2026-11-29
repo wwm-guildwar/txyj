@@ -1,6 +1,6 @@
-import { NextResponse } from "next/server";
+import { json } from "@/lib/api/http";
 import { countAssigned } from "@/lib/roster";
-import { readDataWithRollover } from "@/lib/store";
+import { readDataWithRollover, readRosters } from "@/lib/store";
 import type { WarDay } from "@/lib/types";
 import {
   dayName,
@@ -28,10 +28,11 @@ export interface ArchiveWeekend {
 
 /** List all saved rosters, grouped by weekend, newest first. */
 export async function GET() {
-  const { data } = await readDataWithRollover();
+  await readDataWithRollover();
+  const rosters = await readRosters();
   const bySaturday = new Map<string, ArchiveWeekend>();
 
-  for (const [date, roster] of Object.entries(data.rosters)) {
+  for (const [date, roster] of Object.entries(rosters)) {
     const inferred = warDayFromIso(date) ?? roster.day;
     const saturday =
       inferred === "saturday" ? date : shiftIsoDate(date, -1);
@@ -62,5 +63,5 @@ export async function GET() {
     b.saturday.localeCompare(a.saturday),
   );
 
-  return NextResponse.json({ weekends });
+  return json({ weekends });
 }

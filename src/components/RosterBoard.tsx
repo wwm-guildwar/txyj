@@ -37,7 +37,7 @@ import {
 } from "@/lib/week";
 import RosterArchive from "@/components/RosterArchive";
 import RosterExportCard from "@/components/RosterExportCard";
-import { withBasePath } from "@/lib/paths";
+import { apiFetch } from "@/lib/api";
 
 interface Props {
   registrations: Registration[];
@@ -150,10 +150,8 @@ export default function RosterBoard({
     let cancelled = false;
     void (async () => {
       try {
-        const res = await fetch(
-          withBasePath(
-            `/api/registrations?week=${encodeURIComponent(weekend.saturday)}`,
-          ),
+        const res = await apiFetch(
+          `/api/registrations?week=${encodeURIComponent(weekend.saturday)}`,
         );
         const data = await res.json();
         if (!cancelled) {
@@ -186,7 +184,7 @@ export default function RosterBoard({
     }
     map.set(weekend.saturday, weekend);
     try {
-      const res = await fetch(withBasePath("/api/rosters/archive"));
+      const res = await apiFetch("/api/rosters/archive");
       const data = await res.json();
       for (const w of data.weekends ?? []) {
         map.set(w.saturday, {
@@ -219,10 +217,8 @@ export default function RosterBoard({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(
-          withBasePath(
-            `/api/rosters?date=${encodeURIComponent(date)}&day=${day}`,
-          ),
+      const res = await apiFetch(
+        `/api/rosters?date=${encodeURIComponent(date)}&day=${day}`,
       );
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -249,7 +245,7 @@ export default function RosterBoard({
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(withBasePath("/api/rosters"), {
+      const res = await apiFetch("/api/rosters", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roster: next, resize, replace }),
@@ -415,7 +411,7 @@ export default function RosterBoard({
     setError(null);
     setNotice(null);
     try {
-      const saveRes = await fetch(withBasePath("/api/rosters"), {
+      const saveRes = await apiFetch("/api/rosters", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ roster }),
@@ -423,7 +419,7 @@ export default function RosterBoard({
       const saveData = await saveRes.json();
       if (!saveRes.ok) throw new Error(saveData.error);
 
-      const res = await fetch(withBasePath("/api/rosters/duplicate"), {
+      const res = await apiFetch("/api/rosters/duplicate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

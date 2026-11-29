@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-guard";
+import { json } from "@/lib/api/http";
 import { sortGlossaryOccupations } from "@/lib/glossary";
 import {
   createGlossaryOccupation,
@@ -16,13 +16,13 @@ async function orderedList() {
   return sortGlossaryOccupations(listed, config.occupations ?? []);
 }
 
-/** List occupation tip archives (Mongo or glossary/). */
+/** List occupation tip archives. */
 export async function GET() {
   try {
-    return NextResponse.json({ occupations: await orderedList() });
+    return json({ occupations: await orderedList() });
   } catch (e) {
     console.error("glossary list error:", e);
-    return NextResponse.json(
+    return json(
       { error: e instanceof Error ? e.message : "加载失败" },
       { status: 500 },
     );
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   const body = (await request.json()) as { name?: string };
   try {
     const result = await createGlossaryOccupation(String(body.name ?? ""));
-    return NextResponse.json(
+    return json(
       {
         ...result,
         occupations: await orderedList(),
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       { status: result.created ? 201 : 200 },
     );
   } catch (e) {
-    return NextResponse.json(
+    return json(
       { error: e instanceof Error ? e.message : "创建失败" },
       { status: 400 },
     );
@@ -60,9 +60,9 @@ export async function DELETE(request: Request) {
   const body = (await request.json()) as { name?: string };
   try {
     await deleteGlossaryOccupation(String(body.name ?? ""));
-    return NextResponse.json({ ok: true, occupations: await orderedList() });
+    return json({ ok: true, occupations: await orderedList() });
   } catch (e) {
-    return NextResponse.json(
+    return json(
       { error: e instanceof Error ? e.message : "删除失败" },
       { status: 400 },
     );

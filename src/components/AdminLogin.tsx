@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { withBasePath } from "@/lib/paths";
+import { apiFetch } from "@/lib/api";
 
 interface Props {
   adminRequired: boolean;
@@ -27,10 +27,9 @@ export default function AdminLogin({
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch(withBasePath("/api/auth/login"), {
+      const res = await apiFetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify({ username, password }),
       });
       const data = await res.json();
@@ -49,10 +48,7 @@ export default function AdminLogin({
     setBusy(true);
     setError(null);
     try {
-      await fetch(withBasePath("/api/auth/logout"), {
-        method: "POST",
-        credentials: "include",
-      });
+      await apiFetch("/api/auth/logout", { method: "POST" });
       onAuthChange(false);
     } finally {
       setBusy(false);

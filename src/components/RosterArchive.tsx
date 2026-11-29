@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { withBasePath } from "@/lib/paths";
+import { apiFetch } from "@/lib/api";
 import type { WarDay } from "@/lib/types";
 import {
   dayName,
@@ -50,7 +50,7 @@ export default function RosterArchive({
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(withBasePath("/api/rosters/archive"));
+      const res = await apiFetch("/api/rosters/archive");
       const data = await res.json();
       setWeekends(data.weekends ?? []);
     } finally {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { withBasePath } from "@/lib/paths";
+import { apiFetch } from "@/lib/api";
 import { weekendFromSaturday, type Weekend } from "@/lib/week";
 
 export interface RegistrationArchiveWeek {
@@ -31,7 +31,7 @@ export default function RegistrationArchive({
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(withBasePath("/api/registrations/archive"));
+      const res = await apiFetch("/api/registrations/archive");
       const data = await res.json();
       setWeeks(data.weeks ?? []);
     } finally {

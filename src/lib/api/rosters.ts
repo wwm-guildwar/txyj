@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-guard";
+import { json } from "@/lib/api/http";
+import { isAdminSession } from "@/lib/auth";
 import {
   countAssigned,
   createEmptyRoster,
@@ -8,9 +9,19 @@ import {
   mergeDayRosters,
   resizeRoster,
 } from "@/lib/roster";
-import { updateData } from "@/lib/store";
+import { readDataWithRollover, readRoster, updateRoster } from "@/lib/store";
 import type { DayRoster, WarDay } from "@/lib/types";
 import { weekendFromSaturday } from "@/lib/week";
+
+function normalizeStored(roster: DayRoster): DayRoster {
+  const normalized = resizeRoster(enforceRosterCap(roster), {
+    offenseSquadCount: roster.offenseSquadCount,
+    defenseSquadCount: roster.defenseSquadCount,
+  });
+  // Never treat a page load / normalize as an edit — keep last admin touch.
+  normalized.updatedAt = roster.updatedAt;
+  return normalized;
+}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -18,43 +29,34 @@ export async function GET(request: Request) {
   const day = searchParams.get("day") as WarDay | null;
 
   if (!date || !day || !["saturday", "sunday"].includes(day)) {
-    return NextResponse.json(
+    return json(
       { error: "date and day (saturday|sunday) are required" },
       { status: 400 },
     );
   }
 
-  const { data, result, rolled } = await updateData(
-    (data) => {
-      let roster = data.rosters[date];
-      if (!roster) {
-        return {
-          roster: createEmptyRoster(date, day),
-          unsaved: true as const,
-          dirty: false,
-        };
-      }
+  const { data, rolled } = await readDataWithRollover();
+  const stored = await readRoster(date);
 
-      const previousUpdatedAt = roster.updatedAt;
-      const normalized = resizeRoster(enforceRosterCap(roster), {
-        offenseSquadCount: roster.offenseSquadCount,
-        defenseSquadCount: roster.defenseSquadCount,
-      });
-      // Never treat a page load / normalize as an edit — keep last admin touch.
-      normalized.updatedAt = previousUpdatedAt;
-      const dirty = JSON.stringify(normalized) !== JSON.stringify(roster);
-      if (dirty) {
-        data.rosters[date] = normalized;
-        roster = normalized;
-      }
-      return { roster, unsaved: false as const, dirty };
-    },
-    { shouldWrite: (_d, r) => Boolean((r as { dirty: boolean }).dirty) },
-  );
+  let roster: DayRoster;
+  let unsaved = false;
+  if (!stored) {
+    roster = createEmptyRoster(date, day);
+    unsaved = true;
+  } else {
+    roster = normalizeStored(stored);
+    const dirty = JSON.stringify(roster) !== JSON.stringify(stored);
+    // Only admins may write rosters; others just see the normalized copy.
+    if (dirty && (await isAdminSession())) {
+      ({ roster } = await updateRoster(date, (existing) => ({
+        roster: existing ? normalizeStored(existing) : roster,
+      })));
+    }
+  }
 
-  return NextResponse.json({
-    roster: result.roster,
-    unsaved: result.unsaved,
+  return json({
+    roster,
+    unsaved,
     rolled,
     weekKey: data.weekKey,
     currentWeekend: weekendFromSaturday(data.weekKey),
@@ -81,7 +83,7 @@ export async function PUT(request: Request) {
   };
 
   if (!body.roster?.date || !body.roster?.day) {
-    return NextResponse.json(
+    return json(
       { error: "roster with date and day is required" },
       { status: 400 },
     );
@@ -94,7 +96,7 @@ export async function PUT(request: Request) {
   roster = enforceRosterCap(roster);
 
   if (countAssigned(roster) > MAX_ROSTER_SIZE) {
-    return NextResponse.json(
+    return json(
       { error: `出战名单最多 ${MAX_ROSTER_SIZE} 人` },
       { status: 400 },
     );
@@ -104,8 +106,7 @@ export async function PUT(request: Request) {
   const replace = Boolean(body.replace);
 
   try {
-    const { result } = await updateData((data) => {
-      const existing = data.rosters[incoming.date];
+    const result = await updateRoster(incoming.date, (existing) => {
       let merged: DayRoster;
       if (!existing || replace) {
         merged = {
@@ -124,11 +125,10 @@ export async function PUT(request: Request) {
         );
       }
 
-      data.rosters[merged.date] = merged;
       return { roster: merged, merged: Boolean(existing) && !replace };
     });
 
-    return NextResponse.json({
+    return json({
       roster: result.roster,
       merged: result.merged,
     });
@@ -137,7 +137,7 @@ export async function PUT(request: Request) {
       e instanceof Error && "status" in e
         ? Number((e as { status: number }).status)
         : 500;
-    return NextResponse.json(
+    return json(
       { error: e instanceof Error ? e.message : "保存失败" },
       { status: status >= 400 && status < 600 ? status : 500 },
     );

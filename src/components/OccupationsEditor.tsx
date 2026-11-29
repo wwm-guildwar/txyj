@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { withBasePath } from "@/lib/paths";
+import { apiFetch } from "@/lib/api";
 
 interface Props {
   occupations: string[];
@@ -23,7 +23,7 @@ export default function OccupationsEditor({
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(withBasePath("/api/occupations"), {
+      const res = await apiFetch("/api/occupations", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ occupations: next }),

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { withBasePath } from "@/lib/paths";
+import { apiFetch } from "@/lib/api";
 
 interface Props {
   onImported: () => void;
@@ -19,7 +19,7 @@ export default function DataBackup({ onImported }: Props) {
     setError(null);
     setMessage(null);
     try {
-      const res = await fetch(withBasePath("/api/backup"));
+      const res = await apiFetch("/api/backup");
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error ?? "导出失败");
@@ -60,7 +60,7 @@ export default function DataBackup({ onImported }: Props) {
       );
       if (!ok) return;
 
-      const res = await fetch(withBasePath("/api/backup"), {
+      const res = await apiFetch("/api/backup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

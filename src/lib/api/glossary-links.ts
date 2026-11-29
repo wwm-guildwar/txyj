@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-guard";
+import { json } from "@/lib/api/http";
 import { sortGlossaryOccupations } from "@/lib/glossary";
 import {
   addGlossaryLink,
@@ -32,12 +32,12 @@ export async function POST(request: Request) {
       String(body.title ?? ""),
       String(body.url ?? ""),
     );
-    return NextResponse.json(
+    return json(
       { ok: true, occupations: await orderedList() },
       { status: 201 },
     );
   } catch (e) {
-    return NextResponse.json(
+    return json(
       { error: e instanceof Error ? e.message : "添加失败" },
       { status: 400 },
     );
@@ -58,9 +58,9 @@ export async function DELETE(request: Request) {
       String(body.occupation ?? ""),
       String(body.id ?? ""),
     );
-    return NextResponse.json({ ok: true, occupations: await orderedList() });
+    return json({ ok: true, occupations: await orderedList() });
   } catch (e) {
-    return NextResponse.json(
+    return json(
       { error: e instanceof Error ? e.message : "删除失败" },
       { status: 400 },
     );

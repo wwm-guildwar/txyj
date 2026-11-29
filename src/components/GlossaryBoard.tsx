@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { withBasePath } from "@/lib/paths";
+import { apiFetch } from "@/lib/api";
 
 type GlossaryItem =
   | {
@@ -52,7 +52,7 @@ export default function GlossaryBoard({ readOnly = false }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(withBasePath("/api/glossary"));
+      const res = await apiFetch("/api/glossary");
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "加载失败");
       const list = (data.occupations ?? []) as GlossaryOccupation[];
@@ -79,9 +79,8 @@ export default function GlossaryBoard({ readOnly = false }: Props) {
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(withBasePath("/api/glossary"), {
+      const res = await apiFetch("/api/glossary", {
         method: "POST",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
       });
@@ -106,9 +105,8 @@ export default function GlossaryBoard({ readOnly = false }: Props) {
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(withBasePath("/api/glossary"), {
+      const res = await apiFetch("/api/glossary", {
         method: "DELETE",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name }),
       });
@@ -131,9 +129,8 @@ export default function GlossaryBoard({ readOnly = false }: Props) {
     setSaving(true);
     setError(null);
     try {
-      const res = await fetch(withBasePath("/api/glossary/links"), {
+      const res = await apiFetch("/api/glossary/links", {
         method: "POST",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           occupation: openName,
@@ -162,9 +159,8 @@ export default function GlossaryBoard({ readOnly = false }: Props) {
       form.set("occupation", openName);
       if (fileTitle.trim()) form.set("title", fileTitle.trim());
       form.set("file", file);
-      const res = await fetch(withBasePath("/api/glossary/upload"), {
+      const res = await apiFetch("/api/glossary/upload", {
         method: "POST",
-        credentials: "include",
         body: form,
       });
       const data = await res.json();
@@ -191,9 +187,8 @@ export default function GlossaryBoard({ readOnly = false }: Props) {
         item.kind === "file"
           ? "/api/glossary/file"
           : "/api/glossary/links";
-      const res = await fetch(withBasePath(endpoint), {
+      const res = await apiFetch(endpoint, {
         method: "DELETE",
-        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ occupation: openName, id: item.id }),
       });

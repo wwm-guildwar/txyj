@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import RegistrationArchive from "@/components/RegistrationArchive";
-import { withBasePath } from "@/lib/paths";
+import { apiFetch } from "@/lib/api";
 import { daySignupStats } from "@/lib/registration";
 import type { Availability, Registration } from "@/lib/types";
 import {
@@ -74,10 +74,8 @@ export default function RegistrationTable({
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(
-          withBasePath(
-            `/api/registrations?week=${encodeURIComponent(target.saturday)}`,
-          ),
+        const res = await apiFetch(
+          `/api/registrations?week=${encodeURIComponent(target.saturday)}`,
         );
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
@@ -156,7 +154,7 @@ export default function RegistrationTable({
     setSavingId("new");
     setError(null);
     try {
-      const res = await fetch(withBasePath("/api/registrations"), {
+      const res = await apiFetch("/api/registrations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -193,10 +191,8 @@ export default function RegistrationTable({
     );
 
     try {
-      const res = await fetch(
-        withBasePath(
-          `/api/registrations/${id}?week=${encodeURIComponent(weekend.saturday)}`,
-        ),
+      const res = await apiFetch(
+        `/api/registrations/${id}?week=${encodeURIComponent(weekend.saturday)}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
@@ -223,10 +219,8 @@ export default function RegistrationTable({
     const snapshot = rows;
     setLocalRows((prev) => prev.filter((r) => r.id !== id));
     try {
-      const res = await fetch(
-        withBasePath(
-          `/api/registrations/${id}?week=${encodeURIComponent(weekend.saturday)}`,
-        ),
+      const res = await apiFetch(
+        `/api/registrations/${id}?week=${encodeURIComponent(weekend.saturday)}`,
         { method: "DELETE" },
       );
       if (!res.ok) {

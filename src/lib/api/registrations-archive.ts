@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { json } from "@/lib/api/http";
 import { readDataWithRollover } from "@/lib/store";
 import {
   formatShortDate,
@@ -48,7 +48,7 @@ export async function GET() {
     b.saturday.localeCompare(a.saturday),
   );
 
-  return NextResponse.json({
+  return json({
     weekKey: data.weekKey,
     currentWeekend: current,
     weeks,

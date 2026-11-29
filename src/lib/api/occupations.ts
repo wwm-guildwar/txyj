@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin-guard";
+import { json } from "@/lib/api/http";
 import { readOccupations, writeOccupations } from "@/lib/store";
 
 export async function GET() {
   const config = await readOccupations();
-  return NextResponse.json(config);
+  return json(config);
 }
 
 export async function PUT(request: Request) {
@@ -13,7 +13,7 @@ export async function PUT(request: Request) {
 
   const body = (await request.json()) as { occupations?: string[] };
   if (!Array.isArray(body.occupations)) {
-    return NextResponse.json(
+    return json(
       { error: "occupations must be an array of strings" },
       { status: 400 },
     );
@@ -23,5 +23,5 @@ export async function PUT(request: Request) {
     .filter(Boolean);
   const unique = [...new Set(occupations)];
   await writeOccupations({ occupations: unique });
-  return NextResponse.json({ occupations: unique });
+  return json({ occupations: unique });
 }

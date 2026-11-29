@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { json } from "@/lib/api/http";
 import { normalizeRegistration } from "@/lib/registration";
 import {
   getRegistrationsForWeek,
@@ -41,7 +41,7 @@ export async function GET(request: Request) {
   );
 
   const weekend = weekendFromSaturday(result.week);
-  return NextResponse.json({
+  return json({
     weekKey: data.weekKey,
     week: weekend.saturday,
     saturday: weekend.saturday,
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
 
   const availability = (body.availability ?? "both") as Availability;
   if (!["saturday", "sunday", "both"].includes(availability)) {
-    return NextResponse.json({ error: "invalid availability" }, { status: 400 });
+    return json({ error: "invalid availability" }, { status: 400 });
   }
 
   const { result } = await updateData((data) => {
@@ -91,7 +91,7 @@ export async function POST(request: Request) {
     };
   });
 
-  return NextResponse.json(
+  return json(
     {
       ...result,
       activeWeekKey: getActiveWeekKey(),

@@ -7,6 +7,7 @@ import GlossaryBoard from "@/components/GlossaryBoard";
 import OccupationsEditor from "@/components/OccupationsEditor";
 import RegistrationTable from "@/components/RegistrationTable";
 import RosterBoard from "@/components/RosterBoard";
+import { apiFetch } from "@/lib/api";
 import { withBasePath } from "@/lib/paths";
 import { formatWeekendWarClock, getWarWeekend } from "@/lib/week";
 import type { Registration } from "@/lib/types";
@@ -42,9 +43,9 @@ export default function HomePage() {
   const loadAll = useCallback(async () => {
     try {
       const [occRes, regRes, authRes] = await Promise.all([
-        fetch(withBasePath("/api/occupations")),
-        fetch(withBasePath("/api/registrations")),
-        fetch(withBasePath("/api/auth/session"), { credentials: "include" }),
+        apiFetch("/api/occupations"),
+        apiFetch("/api/registrations"),
+        apiFetch("/api/auth/session"),
       ]);
       const occData = await occRes.json();
       const regData = await regRes.json();
