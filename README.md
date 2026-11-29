@@ -2,7 +2,7 @@
 
 Interactive signup sheet and battle roster for weekend guild wars (19:30 UK through 24 Oct 2026, 18:30 UK from 25 Oct 2026, EU one hour ahead, and the matching China time).
 
-Pure static site (Next.js static export) on **GitHub Pages**. The browser talks to **Supabase** directly — there is no server.
+Pure static site (Next.js static export) on **GitHub Pages**: https://wwm-txyj.github.io/guild-war/ The browser talks to **Supabase** directly — there is no server.
 
 ## Prerequisites
 
@@ -24,7 +24,7 @@ Then open **http://localhost:3000**. Local dev uses the same Supabase database a
 
 ```bash
 npm run build                # static files in out/
-BASE_PATH=/wwm_guild npm run build   # same paths as the GitHub Pages project site
+BASE_PATH=/guild-war npm run build   # same paths as the GitHub Pages project site
 ```
 
 ## Tabs
